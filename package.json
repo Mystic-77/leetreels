@@ -1,0 +1,13 @@
+{
+  "name": "leetreels",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reel-style scroller for LeetCode questions and their SVG-animated approaches",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

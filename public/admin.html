@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>leetreels · add</title>
+<link rel="stylesheet" href="/style.css?v=4">
+</head>
+<body class="admin-body">
+  <header class="topbar">
+    <div class="brand">leet<span>reels</span></div>
+    <a href="/" class="admin-link">← feed</a>
+  </header>
+
+  <main class="admin-main">
+    <form id="reel-form" class="reel-form">
+      <label>
+        Title
+        <input type="text" name="title" placeholder="e.g. Two Sum" required maxlength="200">
+      </label>
+
+      <label>
+        Difficulty
+        <select name="difficulty" required>
+          <option value="Easy">Easy</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+      </label>
+
+      <label>
+        Topics (comma separated)
+        <input type="text" name="topics" placeholder="hash-map, array">
+      </label>
+
+      <label>
+        Description
+        <textarea name="description" rows="3" placeholder="Problem statement..." required></textarea>
+      </label>
+
+      <div>
+        <span class="field-label">Examples</span>
+        <div id="examples-list"></div>
+        <button type="button" id="add-example" class="add-btn">+ add example</button>
+      </div>
+
+      <label>
+        Constraints (one per line)
+        <textarea name="constraints" rows="3" placeholder="1 &lt;= nums.length &lt;= 10^4"></textarea>
+      </label>
+
+      <label>
+        Quick approach (shown under the question)
+        <textarea name="quickApproach" rows="2" placeholder="One-line summary of the fast approach..." required></textarea>
+      </label>
+
+      <div>
+        <span class="field-label">Solution cards</span>
+        <div id="solutions-list"></div>
+        <button type="button" id="add-solution" class="add-btn">+ add solution card</button>
+      </div>
+
+      <button type="submit">Post question</button>
+      <p id="form-msg" class="form-msg"></p>
+    </form>
+
+    <section>
+      <h2>Existing questions</h2>
+      <ul id="reel-list" class="reel-list"></ul>
+    </section>
+  </main>
+
+  <template id="example-template">
+    <div class="example-row">
+      <input type="text" class="ex-input" placeholder="Input, e.g. nums = [2,7,11,15], target = 9">
+      <input type="text" class="ex-output" placeholder="Output, e.g. [0,1]">
+      <input type="text" class="ex-explanation" placeholder="Why (optional)">
+      <button type="button" class="remove-btn">remove</button>
+    </div>
+  </template>
+
+  <template id="solution-template">
+    <div class="solution-block">
+      <input type="text" class="sol-title" placeholder="Solution title, e.g. Optimal — Hashmap">
+      <textarea class="sol-explanation" rows="3" placeholder="Full explanation..."></textarea>
+      <textarea class="sol-pseudocode" rows="6" placeholder="Pseudocode..."></textarea>
+      <textarea class="sol-svg" rows="6" placeholder="SVG animation markup (optional, use data-scene='N' groups for steppable frames)"></textarea>
+      <button type="button" class="remove-btn">remove solution card</button>
+    </div>
+  </template>
+
+  <script src="/admin.js?v=4"></script>
+</body>
+</html>
