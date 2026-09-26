@@ -4,21 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>leetreels</title>
-<link rel="stylesheet" href="/style.css?v=5">
+<link rel="stylesheet" href="/style.css?v=6">
 </head>
-<body>
+<body class="home-body">
   <header class="topbar">
     <div class="brand">leet<span>reels</span></div>
     <a href="/admin.html" class="admin-link">+ add</a>
   </header>
 
-  <main id="feed" class="feed"></main>
+  <main class="home-main">
+    <p class="home-tagline">pick a track</p>
+    <div id="category-grid" class="category-grid"></div>
+  </main>
 
-  <div id="empty" class="empty-state" hidden>
-    <p>no reels yet.</p>
-    <a href="/admin.html">add your first one →</a>
-  </div>
-
-  <script src="/app.js?v=5"></script>
+  <script src="/shared.js?v=6"></script>
+  <script src="/home.js?v=6"></script>
 </body>
 </html>

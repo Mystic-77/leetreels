@@ -49,7 +49,9 @@ function loadItems() {
 }
 
 app.get('/api/questions', (req, res) => {
-  res.json(loadItems());
+  const { category } = req.query;
+  const items = loadItems();
+  res.json(category ? items.filter(i => i.category === category) : items);
 });
 
 app.post('/api/questions', (req, res) => {
