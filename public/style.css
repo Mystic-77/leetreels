@@ -181,6 +181,7 @@ html, body {
 .badge.Easy { background: rgba(167,192,128,0.18); color: var(--green); }
 .badge.Medium { background: rgba(219,188,127,0.18); color: var(--yellow); }
 .badge.Hard { background: rgba(230,126,128,0.18); color: var(--red); }
+.badge.category { background: rgba(127,187,179,0.18); color: var(--blue); }
 
 .topics-row {
   display: flex;

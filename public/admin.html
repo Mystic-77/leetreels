@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>leetreels · add</title>
-<link rel="stylesheet" href="/style.css?v=4">
+<link rel="stylesheet" href="/style.css?v=5">
 </head>
 <body class="admin-body">
   <header class="topbar">
@@ -20,8 +20,19 @@
       </label>
 
       <label>
+        Category
+        <select name="category" id="category-select" required>
+          <option value="dsa-question" selected>DSA Question</option>
+          <option value="concept">Concept</option>
+          <option value="system-design">System Design</option>
+          <option value="lld">LLD</option>
+          <option value="paper">Paper</option>
+        </select>
+      </label>
+
+      <label id="difficulty-field">
         Difficulty
-        <select name="difficulty" required>
+        <select name="difficulty">
           <option value="Easy">Easy</option>
           <option value="Medium" selected>Medium</option>
           <option value="Hard">Hard</option>
@@ -33,26 +44,45 @@
         <input type="text" name="topics" placeholder="hash-map, array">
       </label>
 
-      <label>
-        Description
-        <textarea name="description" rows="3" placeholder="Problem statement..." required></textarea>
-      </label>
+      <div id="dsa-fields">
+        <label>
+          Description
+          <textarea name="description" rows="3" placeholder="Problem statement..."></textarea>
+        </label>
 
-      <div>
-        <span class="field-label">Examples</span>
-        <div id="examples-list"></div>
-        <button type="button" id="add-example" class="add-btn">+ add example</button>
+        <div>
+          <span class="field-label">Examples</span>
+          <div id="examples-list"></div>
+          <button type="button" id="add-example" class="add-btn">+ add example</button>
+        </div>
+
+        <label>
+          Constraints (one per line)
+          <textarea name="constraints" rows="3" placeholder="1 &lt;= nums.length &lt;= 10^4"></textarea>
+        </label>
+
+        <label>
+          Quick approach (shown under the question)
+          <textarea name="quickApproach" rows="2" placeholder="One-line summary of the fast approach..."></textarea>
+        </label>
       </div>
 
-      <label>
-        Constraints (one per line)
-        <textarea name="constraints" rows="3" placeholder="1 &lt;= nums.length &lt;= 10^4"></textarea>
-      </label>
+      <div id="overview-fields" hidden>
+        <label>
+          Description
+          <textarea name="ovDescription" rows="3" placeholder="What is this concept / system / paper about..."></textarea>
+        </label>
 
-      <label>
-        Quick approach (shown under the question)
-        <textarea name="quickApproach" rows="2" placeholder="One-line summary of the fast approach..." required></textarea>
-      </label>
+        <label>
+          Key points (one per line)
+          <textarea name="keyPoints" rows="4" placeholder="One key point per line..."></textarea>
+        </label>
+
+        <label>
+          Takeaway (shown under the overview)
+          <textarea name="takeaway" rows="2" placeholder="One-line summary to remember..."></textarea>
+        </label>
+      </div>
 
       <div>
         <span class="field-label">Solution cards</span>
@@ -60,12 +90,12 @@
         <button type="button" id="add-solution" class="add-btn">+ add solution card</button>
       </div>
 
-      <button type="submit">Post question</button>
+      <button type="submit">Post item</button>
       <p id="form-msg" class="form-msg"></p>
     </form>
 
     <section>
-      <h2>Existing questions</h2>
+      <h2>Existing items</h2>
       <ul id="reel-list" class="reel-list"></ul>
     </section>
   </main>
@@ -89,6 +119,6 @@
     </div>
   </template>
 
-  <script src="/admin.js?v=4"></script>
+  <script src="/admin.js?v=5"></script>
 </body>
 </html>

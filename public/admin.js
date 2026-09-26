@@ -5,6 +5,19 @@ const examplesList = document.getElementById('examples-list');
 const solutionsList = document.getElementById('solutions-list');
 const exampleTpl = document.getElementById('example-template');
 const solutionTpl = document.getElementById('solution-template');
+const categorySelect = document.getElementById('category-select');
+const difficultyField = document.getElementById('difficulty-field');
+const dsaFields = document.getElementById('dsa-fields');
+const overviewFields = document.getElementById('overview-fields');
+
+function syncCategoryFields() {
+  const isDsa = categorySelect.value === 'dsa-question';
+  difficultyField.hidden = !isDsa;
+  dsaFields.hidden = !isDsa;
+  overviewFields.hidden = isDsa;
+}
+categorySelect.addEventListener('change', syncCategoryFields);
+syncCategoryFields();
 
 function addExample() {
   const node = exampleTpl.content.cloneNode(true);
@@ -32,13 +45,8 @@ form.addEventListener('submit', async (e) => {
   msg.textContent = '';
   msg.className = 'form-msg';
 
-  const examples = [...examplesList.querySelectorAll('.example-row')].map(row => ({
-    input: row.querySelector('.ex-input').value.trim(),
-    output: row.querySelector('.ex-output').value.trim(),
-    explanation: row.querySelector('.ex-explanation').value.trim(),
-  })).filter(ex => ex.input || ex.output);
-
-  const constraints = form.constraints.value.split('\n').map(s => s.trim()).filter(Boolean);
+  const category = form.category.value;
+  const isDsa = category === 'dsa-question';
 
   const solutionCards = [...solutionsList.querySelectorAll('.solution-block')].map(block => ({
     kind: 'solution',
@@ -48,20 +56,40 @@ form.addEventListener('submit', async (e) => {
     svg: block.querySelector('.sol-svg').value.trim(),
   })).filter(s => s.title || s.explanation || s.pseudocode || s.svg);
 
+  let firstCard;
+  if (isDsa) {
+    const examples = [...examplesList.querySelectorAll('.example-row')].map(row => ({
+      input: row.querySelector('.ex-input').value.trim(),
+      output: row.querySelector('.ex-output').value.trim(),
+      explanation: row.querySelector('.ex-explanation').value.trim(),
+    })).filter(ex => ex.input || ex.output);
+
+    const constraints = form.constraints.value.split('\n').map(s => s.trim()).filter(Boolean);
+
+    firstCard = {
+      kind: 'question',
+      description: form.description.value.trim(),
+      examples,
+      constraints,
+      quickApproach: form.quickApproach.value.trim(),
+    };
+  } else {
+    const keyPoints = form.keyPoints.value.split('\n').map(s => s.trim()).filter(Boolean);
+
+    firstCard = {
+      kind: 'overview',
+      description: form.ovDescription.value.trim(),
+      keyPoints,
+      takeaway: form.takeaway.value.trim(),
+    };
+  }
+
   const body = {
     title: form.title.value.trim(),
-    difficulty: form.difficulty.value,
+    category,
+    difficulty: isDsa ? form.difficulty.value : undefined,
     topics: form.topics.value.split(',').map(t => t.trim()).filter(Boolean),
-    cards: [
-      {
-        kind: 'question',
-        description: form.description.value.trim(),
-        examples,
-        constraints,
-        quickApproach: form.quickApproach.value.trim(),
-      },
-      ...solutionCards,
-    ],
+    cards: [firstCard, ...solutionCards],
   };
 
   const res = await fetch('/api/questions', {
@@ -74,6 +102,7 @@ form.addEventListener('submit', async (e) => {
     msg.textContent = 'posted!';
     msg.classList.add('ok');
     form.reset();
+    syncCategoryFields();
     examplesList.innerHTML = '';
     solutionsList.innerHTML = '';
     addExample();
@@ -88,10 +117,10 @@ form.addEventListener('submit', async (e) => {
 
 async function loadList() {
   const res = await fetch('/api/questions');
-  const questions = await res.json();
-  list.innerHTML = questions.map(q => `
+  const items = await res.json();
+  list.innerHTML = items.map(q => `
     <li>
-      <span>${escapeHtml(q.title)} · ${q.difficulty} · ${q.cards.length} card${q.cards.length === 1 ? '' : 's'}</span>
+      <span>${escapeHtml(q.title)} · ${q.difficulty || q.category} · ${q.cards.length} card${q.cards.length === 1 ? '' : 's'}</span>
       <button data-id="${q.id}">delete</button>
     </li>
   `).join('');

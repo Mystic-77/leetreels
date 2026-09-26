@@ -33,9 +33,32 @@ function topicsHtml(topics) {
   }).join('');
 }
 
+const CATEGORY_LABELS = {
+  'dsa-question': 'DSA',
+  concept: 'Concept',
+  'system-design': 'System Design',
+  lld: 'LLD',
+  paper: 'Paper',
+};
+
+function headerHtml(q) {
+  const badge = q.difficulty
+    ? `<span class="badge ${q.difficulty}">${q.difficulty}</span>`
+    : `<span class="badge category">${escapeHtml(CATEGORY_LABELS[q.category] || q.category)}</span>`;
+  return `
+    <div class="qcard-header">
+      <div class="qcard-title-row">
+        <h2 class="qcard-title">${escapeHtml(q.title)}</h2>
+        ${badge}
+      </div>
+      <div class="topics-row">${topicsHtml(q.topics)}</div>
+    </div>
+  `;
+}
+
 // Card renderers, dispatched generically by `kind`. Adding a new kind only
-// needs a new entry here (+ a tab label below) -- question data itself never
-// requires frontend changes to add more questions or more solution cards.
+// needs a new entry here (+ a tab label below) -- item data itself never
+// requires frontend changes to add more items, categories, or solution cards.
 const CARD_RENDERERS = {
   question(card, q) {
     const examples = (card.examples || []).map(ex => `
@@ -49,13 +72,7 @@ const CARD_RENDERERS = {
     const constraints = (card.constraints || []).map(c => `<li>${escapeHtml(c)}</li>`).join('');
 
     return `
-      <div class="qcard-header">
-        <div class="qcard-title-row">
-          <h2 class="qcard-title">${escapeHtml(q.title)}</h2>
-          <span class="badge ${q.difficulty}">${q.difficulty}</span>
-        </div>
-        <div class="topics-row">${topicsHtml(q.topics)}</div>
-      </div>
+      ${headerHtml(q)}
       <div class="qcard-body">
         ${card.description ? `<p class="desc">${escapeHtml(card.description)}</p>` : ''}
         ${examples ? `<div class="sec-label">Examples</div>${examples}` : ''}
@@ -65,6 +82,24 @@ const CARD_RENDERERS = {
         <div class="qcard-footer quick-approach">
           <span class="qa-label">Quick approach</span>
           <p>${escapeHtml(card.quickApproach)}</p>
+        </div>
+      ` : ''}
+    `;
+  },
+
+  overview(card, q) {
+    const keyPoints = (card.keyPoints || []).map(k => `<li>${escapeHtml(k)}</li>`).join('');
+
+    return `
+      ${headerHtml(q)}
+      <div class="qcard-body">
+        ${card.description ? `<p class="desc">${escapeHtml(card.description)}</p>` : ''}
+        ${keyPoints ? `<div class="sec-label">Key points</div><ul class="constraints-list">${keyPoints}</ul>` : ''}
+      </div>
+      ${card.takeaway ? `
+        <div class="qcard-footer quick-approach">
+          <span class="qa-label">Takeaway</span>
+          <p>${escapeHtml(card.takeaway)}</p>
         </div>
       ` : ''}
     `;
@@ -97,6 +132,7 @@ const CARD_RENDERERS = {
 
 function tabLabel(card, idx) {
   if (card.kind === 'question') return 'Question';
+  if (card.kind === 'overview') return 'Overview';
   if (card.kind === 'solution') return card.title ? card.title.split(' — ')[0] : `Solution ${idx}`;
   return card.kind;
 }

@@ -171,11 +171,57 @@ return prev`,
   },
 ];
 
-const insertQuestion = db.prepare(
-  'INSERT INTO questions (id, title, difficulty, topics, created_at) VALUES (?, ?, ?, ?, ?)'
+// Non-DSA content uses category + an 'overview' first card instead of
+// 'question'. No schema or frontend change was needed to add these.
+const CONCEPTS = [
+  {
+    title: 'CAP Theorem',
+    category: 'concept',
+    topics: ['distributed-systems', 'databases'],
+    description: 'A distributed data store can only guarantee two of three properties at once: Consistency (every read gets the latest write), Availability (every request gets a response), and Partition tolerance (the system keeps working despite dropped/delayed network messages). Since partitions are a fact of life on real networks, the real-world choice is between consistency and availability during a partition.',
+    keyPoints: [
+      'CP systems (e.g. HBase, MongoDB w/ strong reads) refuse requests during a partition to stay consistent.',
+      'AP systems (e.g. Cassandra, DynamoDB) keep answering during a partition but may return stale data.',
+      "PACELC extends this: even without a partition, you still trade Latency for Consistency.",
+    ],
+    takeaway: 'Pick CP or AP based on what a partition should do to your product: reject writes, or serve stale reads?',
+    solutionTitle: 'Where systems land',
+    explanation: 'Most systems are not purely CP or AP; they let you tune per-operation. Dynamo-style stores default to AP with tunable quorum reads/writes; traditional RDBMS replicas default to CP by blocking on partition.',
+    pseudocode: `// quorum read/write tuning (Dynamo-style)
+W + R > N  => strong consistency (CP-leaning)
+W + R <= N => higher availability, eventual consistency (AP-leaning)`,
+  },
+  {
+    title: 'Design a URL Shortener',
+    category: 'system-design',
+    topics: ['scalability', 'databases'],
+    description: 'Design a service like bit.ly: given a long URL, return a short code that redirects to it. Needs to handle high read (redirect) traffic, generate unique codes without collisions, and scale horizontally.',
+    keyPoints: [
+      'Base62-encode an auto-incrementing ID, or hash + collision-check, to generate short codes.',
+      'Redirects are read-heavy — cache short_code -> long_url aggressively (CDN/Redis).',
+      'Use a key-value store (DynamoDB/Cassandra) for O(1) lookups; SQL works fine at moderate scale too.',
+      'Custom aliases and expiry are common follow-up requirements.',
+    ],
+    takeaway: 'Optimize for reads: cache the hot path, keep the write path (code generation) simple and collision-free.',
+    solutionTitle: 'High-level architecture',
+    explanation: 'Client -> Load Balancer -> App servers (stateless) -> Cache (short_code -> long_url) -> DB fallback on cache miss. A separate ID-generation service (e.g. Snowflake-style or a DB sequence) hands out unique IDs that get base62-encoded into the short code.',
+    pseudocode: `POST /shorten(long_url):
+    id = next_unique_id()
+    code = base62_encode(id)
+    db.save(code, long_url)
+    return code
+
+GET /:code:
+    long_url = cache.get(code) or db.get(code)
+    redirect(long_url)`,
+  },
+];
+
+const insertItem = db.prepare(
+  'INSERT INTO items (id, title, category, difficulty, topics, created_at) VALUES (?, ?, ?, ?, ?, ?)'
 );
 const insertCard = db.prepare(
-  'INSERT INTO cards (id, question_id, kind, position, data) VALUES (?, ?, ?, ?, ?)'
+  'INSERT INTO cards (id, item_id, kind, position, data) VALUES (?, ?, ?, ?, ?)'
 );
 
 db.exec('BEGIN');
@@ -183,7 +229,7 @@ try {
   QUESTIONS.forEach((q, i) => {
     const id = crypto.randomUUID();
     const createdAt = Date.now() + i;
-    insertQuestion.run(id, q.title, q.difficulty, JSON.stringify(q.topics), createdAt);
+    insertItem.run(id, q.title, 'dsa-question', q.difficulty, JSON.stringify(q.topics), createdAt);
 
     insertCard.run(crypto.randomUUID(), id, 'question', 0, JSON.stringify({
       description: q.description,
@@ -199,9 +245,28 @@ try {
       svg: q.svg,
     }));
   });
+
+  CONCEPTS.forEach((c, i) => {
+    const id = crypto.randomUUID();
+    const createdAt = Date.now() + QUESTIONS.length + i;
+    insertItem.run(id, c.title, c.category, null, JSON.stringify(c.topics), createdAt);
+
+    insertCard.run(crypto.randomUUID(), id, 'overview', 0, JSON.stringify({
+      description: c.description,
+      keyPoints: c.keyPoints,
+      takeaway: c.takeaway,
+    }));
+
+    insertCard.run(crypto.randomUUID(), id, 'solution', 1, JSON.stringify({
+      title: c.solutionTitle,
+      explanation: c.explanation,
+      pseudocode: c.pseudocode,
+    }));
+  });
+
   db.exec('COMMIT');
 } catch (err) {
   db.exec('ROLLBACK');
   throw err;
 }
-console.log(`Seeded ${QUESTIONS.length} questions.`);
+console.log(`Seeded ${QUESTIONS.length} dsa-questions and ${CONCEPTS.length} concepts.`);
