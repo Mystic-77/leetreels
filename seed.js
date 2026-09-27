@@ -171,26 +171,19 @@ return prev`,
   },
 ];
 
+const SEARCH_SORT_SVGS = {
+  linearSearch: "<svg viewBox='0 0 350 190' xmlns='http://www.w3.org/2000/svg'><style>.cell{fill:#3a454a;stroke:#445055;stroke-width:2;}.val{fill:#d3c6aa;font-family:monospace;font-size:20px;font-weight:bold;text-anchor:middle;}.idx{fill:#7a8478;font-family:monospace;font-size:11px;text-anchor:middle;}.cap{fill:#dbbc7f;font-family:monospace;font-size:13px;text-anchor:middle;}</style><text class='cap' x='175' y='20'>target = 1</text><rect class='cell' x='10' y='50' width='50' height='55' rx='8'/><rect class='cell' x='65' y='50' width='50' height='55' rx='8'/><rect class='cell' x='120' y='50' width='50' height='55' rx='8'/><rect class='cell' x='175' y='50' width='50' height='55' rx='8'/><rect class='cell' x='230' y='50' width='50' height='55' rx='8'/><rect class='cell' x='285' y='50' width='50' height='55' rx='8'/><text class='val' x='35' y='84'>4</text><text class='val' x='90' y='84'>2</text><text class='val' x='145' y='84'>7</text><text class='val' x='200' y='84'>1</text><text class='val' x='255' y='84'>9</text><text class='val' x='310' y='84'>3</text><text class='idx' x='35' y='125'>0</text><text class='idx' x='90' y='125'>1</text><text class='idx' x='145' y='125'>2</text><text class='idx' x='200' y='125'>3</text><text class='idx' x='255' y='125'>4</text><text class='idx' x='310' y='125'>5</text><g data-scene='0'><rect x='10' y='45' width='50' height='65' rx='10' fill='none' stroke='#dbbc7f' stroke-width='3'/><text class='cap' x='175' y='160'>check idx0=4, not 1</text></g><g data-scene='1'><rect x='65' y='45' width='50' height='65' rx='10' fill='none' stroke='#dbbc7f' stroke-width='3'/><text class='cap' x='175' y='160'>check idx1=2, not 1</text></g><g data-scene='2'><rect x='120' y='45' width='50' height='65' rx='10' fill='none' stroke='#dbbc7f' stroke-width='3'/><text class='cap' x='175' y='160'>check idx2=7, not 1</text></g><g data-scene='3'><rect x='175' y='45' width='50' height='65' rx='10' fill='none' stroke='#a7c080' stroke-width='4'/><text class='cap' x='175' y='160' fill='#a7c080'>check idx3=1 -- found!</text></g><g data-scene='4'><rect x='175' y='45' width='50' height='65' rx='10' fill='none' stroke='#a7c080' stroke-width='4'/><text class='cap' x='175' y='160' fill='#a7c080'>return index 3</text></g></svg>",
+  binarySearchAny: "<svg viewBox='0 0 370 170' xmlns='http://www.w3.org/2000/svg'><style>.cell{fill:#3a454a;stroke:#445055;stroke-width:2;}.val{fill:#d3c6aa;font-family:monospace;font-size:18px;font-weight:bold;text-anchor:middle;}.cap{fill:#dbbc7f;font-family:monospace;font-size:12px;text-anchor:middle;}</style><text class='cap' x='185' y='18'>[1,3,5,5,5,7,9]  target = 5</text><rect class='cell' x='10' y='45' width='45' height='55' rx='8'/><rect class='cell' x='60' y='45' width='45' height='55' rx='8'/><rect class='cell' x='110' y='45' width='45' height='55' rx='8'/><rect class='cell' x='160' y='45' width='45' height='55' rx='8'/><rect class='cell' x='210' y='45' width='45' height='55' rx='8'/><rect class='cell' x='260' y='45' width='45' height='55' rx='8'/><rect class='cell' x='310' y='45' width='45' height='55' rx='8'/><text class='val' x='32' y='78'>1</text><text class='val' x='82' y='78'>3</text><text class='val' x='132' y='78'>5</text><text class='val' x='182' y='78'>5</text><text class='val' x='232' y='78'>5</text><text class='val' x='282' y='78'>7</text><text class='val' x='332' y='78'>9</text><g data-scene='0'><rect x='160' y='40' width='45' height='65' rx='10' fill='none' stroke='#dbbc7f' stroke-width='3'/><text class='cap' x='185' y='140'>lo=0 hi=6 mid=3 val=5 -- found (any match)!</text></g><g data-scene='1'><rect x='160' y='40' width='45' height='65' rx='10' fill='none' stroke='#a7c080' stroke-width='4'/><text class='cap' x='185' y='140' fill='#a7c080'>return index 3 (could be any occurrence)</text></g></svg>",
+  binarySearchFirst: "<svg viewBox='0 0 370 170' xmlns='http://www.w3.org/2000/svg'><style>.cell{fill:#3a454a;stroke:#445055;stroke-width:2;}.val{fill:#d3c6aa;font-family:monospace;font-size:18px;font-weight:bold;text-anchor:middle;}.cap{fill:#dbbc7f;font-family:monospace;font-size:12px;text-anchor:middle;}</style><text class='cap' x='185' y='18'>[1,3,5,5,5,7,9]  target = 5</text><rect class='cell' x='10' y='45' width='45' height='55' rx='8'/><rect class='cell' x='60' y='45' width='45' height='55' rx='8'/><rect class='cell' x='110' y='45' width='45' height='55' rx='8'/><rect class='cell' x='160' y='45' width='45' height='55' rx='8'/><rect class='cell' x='210' y='45' width='45' height='55' rx='8'/><rect class='cell' x='260' y='45' width='45' height='55' rx='8'/><rect class='cell' x='310' y='45' width='45' height='55' rx='8'/><text class='val' x='32' y='78'>1</text><text class='val' x='82' y='78'>3</text><text class='val' x='132' y='78'>5</text><text class='val' x='182' y='78'>5</text><text class='val' x='232' y='78'>5</text><text class='val' x='282' y='78'>7</text><text class='val' x='332' y='78'>9</text><g data-scene='0'><rect x='160' y='40' width='45' height='65' rx='10' fill='none' stroke='#e69875' stroke-width='3'/><text class='cap' x='185' y='140'>mid=3 val=5 matches -- record, search left (hi=2)</text></g><g data-scene='1'><rect x='60' y='40' width='45' height='65' rx='10' fill='none' stroke='#dbbc7f' stroke-width='3'/><text class='cap' x='185' y='140'>mid=1 val=3 &lt;5 -- search right (lo=2)</text></g><g data-scene='2'><rect x='110' y='40' width='45' height='65' rx='10' fill='none' stroke='#e69875' stroke-width='3'/><text class='cap' x='185' y='140'>mid=2 val=5 matches -- record, hi=1 (lo&gt;hi, stop)</text></g><g data-scene='3'><rect x='110' y='40' width='45' height='65' rx='10' fill='none' stroke='#a7c080' stroke-width='4'/><text class='cap' x='185' y='140' fill='#a7c080'>first occurrence = index 2</text></g></svg>",
+  binarySearchLast: "<svg viewBox='0 0 370 170' xmlns='http://www.w3.org/2000/svg'><style>.cell{fill:#3a454a;stroke:#445055;stroke-width:2;}.val{fill:#d3c6aa;font-family:monospace;font-size:18px;font-weight:bold;text-anchor:middle;}.cap{fill:#dbbc7f;font-family:monospace;font-size:12px;text-anchor:middle;}</style><text class='cap' x='185' y='18'>[1,3,5,5,5,7,9]  target = 5</text><rect class='cell' x='10' y='45' width='45' height='55' rx='8'/><rect class='cell' x='60' y='45' width='45' height='55' rx='8'/><rect class='cell' x='110' y='45' width='45' height='55' rx='8'/><rect class='cell' x='160' y='45' width='45' height='55' rx='8'/><rect class='cell' x='210' y='45' width='45' height='55' rx='8'/><rect class='cell' x='260' y='45' width='45' height='55' rx='8'/><rect class='cell' x='310' y='45' width='45' height='55' rx='8'/><text class='val' x='32' y='78'>1</text><text class='val' x='82' y='78'>3</text><text class='val' x='132' y='78'>5</text><text class='val' x='182' y='78'>5</text><text class='val' x='232' y='78'>5</text><text class='val' x='282' y='78'>7</text><text class='val' x='332' y='78'>9</text><g data-scene='0'><rect x='160' y='40' width='45' height='65' rx='10' fill='none' stroke='#e69875' stroke-width='3'/><text class='cap' x='185' y='140'>mid=3 val=5 matches -- record, search right (lo=4)</text></g><g data-scene='1'><rect x='260' y='40' width='45' height='65' rx='10' fill='none' stroke='#dbbc7f' stroke-width='3'/><text class='cap' x='185' y='140'>mid=5 val=7 &gt;5 -- search left (hi=4)</text></g><g data-scene='2'><rect x='210' y='40' width='45' height='65' rx='10' fill='none' stroke='#e69875' stroke-width='3'/><text class='cap' x='185' y='140'>mid=4 val=5 matches -- record, lo=5 (lo&gt;hi, stop)</text></g><g data-scene='3'><rect x='210' y='40' width='45' height='65' rx='10' fill='none' stroke='#a7c080' stroke-width='4'/><text class='cap' x='185' y='140' fill='#a7c080'>last occurrence = index 4</text></g></svg>",
+  bubbleSort: "<svg viewBox='0 0 320 190' xmlns='http://www.w3.org/2000/svg'><style>.cell{fill:#3a454a;stroke:#445055;stroke-width:2;}.val{fill:#d3c6aa;font-family:monospace;font-size:20px;font-weight:bold;text-anchor:middle;}.cap{fill:#dbbc7f;font-family:monospace;font-size:12px;text-anchor:middle;}</style><rect class='cell' x='20' y='50' width='50' height='55' rx='8'/><rect class='cell' x='80' y='50' width='50' height='55' rx='8'/><rect class='cell' x='140' y='50' width='50' height='55' rx='8'/><rect class='cell' x='200' y='50' width='50' height='55' rx='8'/><rect class='cell' x='260' y='50' width='50' height='55' rx='8'/><g data-scene='0'><text class='val' x='45' y='84'>5</text><text class='val' x='105' y='84'>3</text><text class='val' x='165' y='84'>4</text><text class='val' x='225' y='84'>1</text><text class='val' x='285' y='84'>2</text><rect x='20' y='45' width='110' height='65' rx='10' fill='none' stroke='#e69875' stroke-width='3'/><text class='cap' x='160' y='150'>compare 5,3 -&gt; swap</text></g><g data-scene='1'><text class='val' x='45' y='84'>3</text><text class='val' x='105' y='84'>5</text><text class='val' x='165' y='84'>4</text><text class='val' x='225' y='84'>1</text><text class='val' x='285' y='84'>2</text><rect x='80' y='45' width='110' height='65' rx='10' fill='none' stroke='#e69875' stroke-width='3'/><text class='cap' x='160' y='150'>compare 5,4 -&gt; swap</text></g><g data-scene='2'><text class='val' x='45' y='84'>3</text><text class='val' x='105' y='84'>4</text><text class='val' x='165' y='84'>5</text><text class='val' x='225' y='84'>1</text><text class='val' x='285' y='84'>2</text><rect x='140' y='45' width='110' height='65' rx='10' fill='none' stroke='#e69875' stroke-width='3'/><text class='cap' x='160' y='150'>compare 5,1 -&gt; swap</text></g><g data-scene='3'><text class='val' x='45' y='84'>3</text><text class='val' x='105' y='84'>4</text><text class='val' x='165' y='84'>1</text><text class='val' x='225' y='84'>5</text><text class='val' x='285' y='84'>2</text><rect x='200' y='45' width='110' height='65' rx='10' fill='none' stroke='#e69875' stroke-width='3'/><text class='cap' x='160' y='150'>compare 5,2 -&gt; swap</text></g><g data-scene='4'><text class='val' x='45' y='84'>3</text><text class='val' x='105' y='84'>4</text><text class='val' x='165' y='84'>1</text><text class='val' x='225' y='84'>2</text><text class='val' x='285' y='84'>5</text><rect x='260' y='45' width='50' height='65' rx='10' fill='none' stroke='#a7c080' stroke-width='4'/><text class='cap' x='160' y='150' fill='#a7c080'>pass 1 done -- 5 is in place</text></g><g data-scene='5'><text class='val' x='45' y='84'>1</text><text class='val' x='105' y='84'>2</text><text class='val' x='165' y='84'>3</text><text class='val' x='225' y='84'>4</text><text class='val' x='285' y='84'>5</text><rect x='20' y='45' width='290' height='65' rx='12' fill='none' stroke='#a7c080' stroke-width='4'/><text class='cap' x='160' y='150' fill='#a7c080'>after more passes: sorted!</text></g></svg>",
+  mergeSort: "<svg viewBox='0 0 360 200' xmlns='http://www.w3.org/2000/svg'><style>.box{fill:#3a454a;stroke:#445055;stroke-width:2;}.val{fill:#d3c6aa;font-family:monospace;font-size:15px;font-weight:bold;text-anchor:middle;}.cap{fill:#dbbc7f;font-family:monospace;font-size:12px;text-anchor:middle;}</style><g data-scene='0'><rect class='box' x='110' y='50' width='140' height='45' rx='10'/><text class='val' x='180' y='78'>[5, 3, 8, 4, 2]</text><text class='cap' x='180' y='150'>start: unsorted array</text></g><g data-scene='1'><rect class='box' x='40' y='50' width='90' height='45' rx='10'/><text class='val' x='85' y='78'>[5, 3]</text><rect class='box' x='230' y='50' width='120' height='45' rx='10'/><text class='val' x='290' y='78'>[8, 4, 2]</text><text class='cap' x='180' y='150'>divide into halves</text></g><g data-scene='2'><rect class='box' x='10' y='50' width='55' height='45' rx='10'/><text class='val' x='37' y='78'>[5]</text><rect class='box' x='75' y='50' width='55' height='45' rx='10'/><text class='val' x='102' y='78'>[3]</text><rect class='box' x='190' y='50' width='55' height='45' rx='10'/><text class='val' x='217' y='78'>[8]</text><rect class='box' x='255' y='50' width='55' height='45' rx='10'/><text class='val' x='282' y='78'>[4]</text><rect class='box' x='320' y='50' width='40' height='45' rx='10'/><text class='val' x='340' y='78'>[2]</text><text class='cap' x='180' y='150'>divide until single elements</text></g><g data-scene='3'><rect class='box' x='40' y='50' width='90' height='45' rx='10'/><text class='val' x='85' y='78'>[3, 5]</text><rect class='box' x='210' y='50' width='140' height='45' rx='10'/><text class='val' x='280' y='78'>[2, 4, 8]</text><text class='cap' x='180' y='150'>merge sorted halves</text></g><g data-scene='4'><rect class='box' x='90' y='50' width='180' height='45' rx='10' fill='none' stroke='#a7c080' stroke-width='4'/><text class='val' x='180' y='78' fill='#a7c080'>[2, 3, 4, 5, 8]</text><text class='cap' x='180' y='150' fill='#a7c080'>merged -- fully sorted</text></g></svg>",
+  quickSort: "<svg viewBox='0 0 360 200' xmlns='http://www.w3.org/2000/svg'><style>.box{fill:#3a454a;stroke:#445055;stroke-width:2;}.val{fill:#d3c6aa;font-family:monospace;font-size:15px;font-weight:bold;text-anchor:middle;}.cap{fill:#dbbc7f;font-family:monospace;font-size:12px;text-anchor:middle;}</style><g data-scene='0'><rect class='box' x='90' y='50' width='180' height='45' rx='10'/><text class='val' x='180' y='78'>[4, 2, 6, 1, <tspan fill=\"#e69875\">5</tspan>]</text><text class='cap' x='180' y='150'>pick pivot = 5 (last element)</text></g><g data-scene='1'><rect class='box' x='20' y='50' width='110' height='45' rx='10'/><text class='val' x='75' y='78'>[4, 2, 1]</text><rect class='box' x='145' y='50' width='55' height='45' rx='10' stroke='#e69875' stroke-width='3'/><text class='val' x='172' y='78'>[5]</text><rect class='box' x='215' y='50' width='55' height='45' rx='10'/><text class='val' x='242' y='78'>[6]</text><text class='cap' x='180' y='150'>partition: &lt;5 left, &gt;5 right</text></g><g data-scene='2'><rect class='box' x='10' y='50' width='40' height='45' rx='10' stroke='#e69875' stroke-width='3'/><text class='val' x='30' y='78'>[1]</text><rect class='box' x='60' y='50' width='90' height='45' rx='10'/><text class='val' x='105' y='78'>[4, 2]</text><rect class='box' x='165' y='50' width='55' height='45' rx='10'/><text class='val' x='192' y='78'>[5]</text><rect class='box' x='235' y='50' width='55' height='45' rx='10'/><text class='val' x='262' y='78'>[6]</text><text class='cap' x='180' y='150'>recurse left partition, pivot=1</text></g><g data-scene='3'><rect class='box' x='60' y='50' width='240' height='45' rx='10' fill='none' stroke='#a7c080' stroke-width='4'/><text class='val' x='180' y='78' fill='#a7c080'>[1, 2, 4, 5, 6]</text><text class='cap' x='180' y='150' fill='#a7c080'>combine partitions -- sorted!</text></g></svg>",
+};
+
 // Non-DSA content uses category + an 'overview' first card instead of
 // 'question'. No schema or frontend change was needed to add these.
 const CONCEPTS = [
-  {
-    title: 'CAP Theorem',
-    category: 'concept',
-    topics: ['distributed-systems', 'databases'],
-    description: 'A distributed data store can only guarantee two of three properties at once: Consistency (every read gets the latest write), Availability (every request gets a response), and Partition tolerance (the system keeps working despite dropped/delayed network messages). Since partitions are a fact of life on real networks, the real-world choice is between consistency and availability during a partition.',
-    keyPoints: [
-      'CP systems (e.g. HBase, MongoDB w/ strong reads) refuse requests during a partition to stay consistent.',
-      'AP systems (e.g. Cassandra, DynamoDB) keep answering during a partition but may return stale data.',
-      "PACELC extends this: even without a partition, you still trade Latency for Consistency.",
-    ],
-    takeaway: 'Pick CP or AP based on what a partition should do to your product: reject writes, or serve stale reads?',
-    solutionTitle: 'Where systems land',
-    explanation: 'Most systems are not purely CP or AP; they let you tune per-operation. Dynamo-style stores default to AP with tunable quorum reads/writes; traditional RDBMS replicas default to CP by blocking on partition.',
-    pseudocode: `// quorum read/write tuning (Dynamo-style)
-W + R > N  => strong consistency (CP-leaning)
-W + R <= N => higher availability, eventual consistency (AP-leaning)`,
-  },
   {
     title: 'Design a URL Shortener',
     category: 'system-design',
@@ -203,9 +196,10 @@ W + R <= N => higher availability, eventual consistency (AP-leaning)`,
       'Custom aliases and expiry are common follow-up requirements.',
     ],
     takeaway: 'Optimize for reads: cache the hot path, keep the write path (code generation) simple and collision-free.',
-    solutionTitle: 'High-level architecture',
-    explanation: 'Client -> Load Balancer -> App servers (stateless) -> Cache (short_code -> long_url) -> DB fallback on cache miss. A separate ID-generation service (e.g. Snowflake-style or a DB sequence) hands out unique IDs that get base62-encoded into the short code.',
-    pseudocode: `POST /shorten(long_url):
+    solutions: [{
+      title: 'High-level architecture',
+      explanation: 'Client -> Load Balancer -> App servers (stateless) -> Cache (short_code -> long_url) -> DB fallback on cache miss. A separate ID-generation service (e.g. Snowflake-style or a DB sequence) hands out unique IDs that get base62-encoded into the short code.',
+      pseudocode: `POST /shorten(long_url):
     id = next_unique_id()
     code = base62_encode(id)
     db.save(code, long_url)
@@ -214,6 +208,174 @@ W + R <= N => higher availability, eventual consistency (AP-leaning)`,
 GET /:code:
     long_url = cache.get(code) or db.get(code)
     redirect(long_url)`,
+    }],
+  },
+  {
+    title: 'Linear Search',
+    category: 'concept',
+    topics: ['searching'],
+    description: 'Check every element in order until the target is found or the array is exhausted. Works on unsorted data, but that generality costs you O(n) time.',
+    keyPoints: [
+      "Doesn't require the array to be sorted.",
+      'Worst case (target absent, or at the very end) checks every element.',
+      'Simple enough that for very small arrays it can beat binary search in practice.',
+    ],
+    takeaway: 'O(n) time, O(1) space -- the fallback when you cannot assume sorted order.',
+    solutions: [{
+      title: 'Optimal — Sequential Scan',
+      explanation: 'Walk the array left to right, comparing each element to the target. Return the index on a match; if you reach the end with no match, the target is not present.',
+      pseudocode: `for i in range(len(nums)):
+    if nums[i] == target:
+        return i
+return -1`,
+      svg: SEARCH_SORT_SVGS.linearSearch,
+    }],
+  },
+  {
+    title: 'Binary Search',
+    category: 'concept',
+    topics: ['searching', 'two-pointers'],
+    description: 'On a sorted array, repeatedly halve the search range: compare the middle element to the target and discard the half that cannot contain it. Three common variants change what happens on a match: stop immediately (any occurrence), or keep narrowing toward the edges (first / last occurrence).',
+    keyPoints: [
+      'Requires the array to be sorted.',
+      'Each comparison discards half the remaining range -- O(log n) time.',
+      'With duplicate values, plain binary search only guarantees finding *a* match, not a specific one.',
+      "First/last-occurrence variants don't stop on a match -- they record it and keep searching one side.",
+    ],
+    takeaway: 'O(log n) time, O(1) space -- but pick the right variant when duplicates matter.',
+    solutions: [
+      {
+        title: 'Any Occurrence',
+        explanation: 'The classic binary search: stop and return as soon as the middle element equals the target. If the array has duplicates, which index you land on depends on the split points -- it is not guaranteed to be the first or last one.',
+        pseudocode: `lo, hi = 0, len(nums) - 1
+while lo <= hi:
+    mid = (lo + hi) // 2
+    if nums[mid] == target:
+        return mid
+    elif nums[mid] < target:
+        lo = mid + 1
+    else:
+        hi = mid - 1
+return -1`,
+        svg: SEARCH_SORT_SVGS.binarySearchAny,
+      },
+      {
+        title: 'First Occurrence',
+        explanation: "On a match, remember the index but keep searching the left half (hi = mid - 1) in case an earlier occurrence exists. The last recorded index is the first occurrence.",
+        pseudocode: `lo, hi, ans = 0, len(nums) - 1, -1
+while lo <= hi:
+    mid = (lo + hi) // 2
+    if nums[mid] == target:
+        ans = mid
+        hi = mid - 1   # keep looking left
+    elif nums[mid] < target:
+        lo = mid + 1
+    else:
+        hi = mid - 1
+return ans`,
+        svg: SEARCH_SORT_SVGS.binarySearchFirst,
+      },
+      {
+        title: 'Last Occurrence',
+        explanation: 'Mirror of first-occurrence: on a match, remember the index but keep searching the right half (lo = mid + 1). The last recorded index is the last occurrence.',
+        pseudocode: `lo, hi, ans = 0, len(nums) - 1, -1
+while lo <= hi:
+    mid = (lo + hi) // 2
+    if nums[mid] == target:
+        ans = mid
+        lo = mid + 1   # keep looking right
+    elif nums[mid] < target:
+        lo = mid + 1
+    else:
+        hi = mid - 1
+return ans`,
+        svg: SEARCH_SORT_SVGS.binarySearchLast,
+      },
+    ],
+  },
+  {
+    title: 'Bubble Sort',
+    category: 'concept',
+    topics: ['sorting'],
+    description: 'Repeatedly step through the array, swapping adjacent elements that are out of order. Each full pass bubbles the largest remaining element to its final position at the end.',
+    keyPoints: [
+      'Simple to implement, stable (equal elements keep their relative order).',
+      'O(n^2) comparisons/swaps in the worst and average case.',
+      'Can early-exit a pass with no swaps once the array is already sorted.',
+    ],
+    takeaway: 'O(n^2) time, O(1) space -- rarely used in practice beyond teaching, but the intuition (bubble the max to the end) shows up elsewhere.',
+    solutions: [{
+      title: 'Optimal — Adjacent Swaps',
+      explanation: 'On each pass, compare every adjacent pair and swap if out of order. After pass k, the k largest elements are correctly placed at the end, so each pass can shrink its range by one.',
+      pseudocode: `for i in range(len(nums)):
+    swapped = False
+    for j in range(len(nums) - 1 - i):
+        if nums[j] > nums[j+1]:
+            nums[j], nums[j+1] = nums[j+1], nums[j]
+            swapped = True
+    if not swapped:
+        break`,
+      svg: SEARCH_SORT_SVGS.bubbleSort,
+    }],
+  },
+  {
+    title: 'Merge Sort',
+    category: 'concept',
+    topics: ['sorting', 'divide-and-conquer', 'recursion'],
+    description: 'A divide-and-conquer sort: split the array in half recursively down to single elements, then merge sorted halves back together in linear time per level.',
+    keyPoints: [
+      'Guaranteed O(n log n) time regardless of input order.',
+      'Stable, but needs O(n) extra space for the merge step.',
+      'Merging two sorted arrays is O(n) -- the algorithm does log n levels of merges.',
+    ],
+    takeaway: 'O(n log n) time, O(n) space -- the reliable choice when worst-case guarantees matter.',
+    solutions: [{
+      title: 'Optimal — Divide and Merge',
+      explanation: 'Recursively split the array into halves until each piece has one element (trivially sorted), then merge pairs of sorted pieces back together by repeatedly taking the smaller front element from each side.',
+      pseudocode: `def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    return merge(left, right)
+
+def merge(left, right):
+    result = []
+    while left and right:
+        result.append(left.pop(0) if left[0] <= right[0] else right.pop(0))
+    return result + left + right`,
+      svg: SEARCH_SORT_SVGS.mergeSort,
+    }],
+  },
+  {
+    title: 'Quick Sort',
+    category: 'concept',
+    topics: ['sorting', 'divide-and-conquer', 'recursion'],
+    description: 'A divide-and-conquer sort: pick a pivot, partition the array so smaller elements land left and larger ones land right of it, then recursively sort each partition.',
+    keyPoints: [
+      'Average O(n log n), but worst case O(n^2) on already-sorted input with a bad pivot choice.',
+      'In-place (O(log n) space for recursion) -- no extra array needed like merge sort.',
+      'Pivot choice matters: random or median-of-three pivots avoid the worst case in practice.',
+    ],
+    takeaway: 'Average O(n log n) time, O(log n) space -- usually the fastest general-purpose sort in practice.',
+    solutions: [{
+      title: 'Optimal — Lomuto Partition',
+      explanation: 'Pick the last element as pivot. Walk the array, moving everything smaller than the pivot to the front; the pivot then drops into its final sorted position, splitting the array into two partitions to recurse on.',
+      pseudocode: `def quick_sort(arr, lo, hi):
+    if lo >= hi:
+        return
+    pivot = arr[hi]
+    i = lo
+    for j in range(lo, hi):
+        if arr[j] < pivot:
+            arr[i], arr[j] = arr[j], arr[i]
+            i += 1
+    arr[i], arr[hi] = arr[hi], arr[i]
+    quick_sort(arr, lo, i - 1)
+    quick_sort(arr, i + 1, hi)`,
+      svg: SEARCH_SORT_SVGS.quickSort,
+    }],
   },
 ];
 
@@ -257,11 +419,14 @@ try {
       takeaway: c.takeaway,
     }));
 
-    insertCard.run(crypto.randomUUID(), id, 'solution', 1, JSON.stringify({
-      title: c.solutionTitle,
-      explanation: c.explanation,
-      pseudocode: c.pseudocode,
-    }));
+    c.solutions.forEach((s, j) => {
+      insertCard.run(crypto.randomUUID(), id, 'solution', j + 1, JSON.stringify({
+        title: s.title,
+        explanation: s.explanation,
+        pseudocode: s.pseudocode,
+        svg: s.svg,
+      }));
+    });
   });
 
   db.exec('COMMIT');
