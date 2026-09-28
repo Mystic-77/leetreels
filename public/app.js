@@ -117,7 +117,6 @@ function renderReel(q) {
         <div class="qcard-tabs">${tabs}</div>
         <div class="qcard-row">${cards}</div>
         <div class="reel-actions">
-          <button class="act-btn" data-act="liked" aria-label="like" aria-pressed="${q.state.liked}">♥</button>
           <button class="act-btn" data-act="saved" aria-label="save for later" aria-pressed="${q.state.saved}">🔖</button>
           <button class="act-btn" data-act="read" aria-label="mark as read" aria-pressed="${q.state.read}">✓</button>
         </div>
@@ -128,7 +127,7 @@ function renderReel(q) {
 
 let feedCategory = null;
 let feedFilter = null;
-const itemState = new Map(); // id -> { liked, saved, read }
+const itemState = new Map(); // id -> { saved, read }
 let me = null;
 let feedOffset = 0;
 let feedLoading = false;
@@ -233,7 +232,7 @@ function setupActions(reels) {
       });
     });
 
-    // Double-tap anywhere on the card to like (never un-likes, like Instagram).
+    // Double-tap anywhere on the card to mark it read (never un-reads; use the ✓ button for that).
     const shell = reel.querySelector('.qcard-shell');
     let lastTap = 0, lastX = 0, lastY = 0;
     shell.addEventListener('pointerup', (e) => {
@@ -241,8 +240,8 @@ function setupActions(reels) {
       const now = Date.now();
       if (now - lastTap < 300 && Math.hypot(e.clientX - lastX, e.clientY - lastY) < 40) {
         lastTap = 0;
-        burstHeart(shell, e);
-        if (!itemState.get(id).liked) setState(id, { liked: true }, reel);
+        burstCheck(shell, e);
+        if (!itemState.get(id).read) setState(id, { read: true }, reel);
       } else {
         lastTap = now; lastX = e.clientX; lastY = e.clientY;
       }
@@ -250,15 +249,15 @@ function setupActions(reels) {
   });
 }
 
-function burstHeart(shell, e) {
+function burstCheck(shell, e) {
   const rect = shell.getBoundingClientRect();
-  const heart = document.createElement('div');
-  heart.className = 'heart-burst';
-  heart.textContent = '♥';
-  heart.style.left = `${e.clientX - rect.left}px`;
-  heart.style.top = `${e.clientY - rect.top}px`;
-  shell.appendChild(heart);
-  heart.addEventListener('animationend', () => heart.remove());
+  const burst = document.createElement('div');
+  burst.className = 'check-burst';
+  burst.textContent = '✓';
+  burst.style.left = `${e.clientX - rect.left}px`;
+  burst.style.top = `${e.clientY - rect.top}px`;
+  shell.appendChild(burst);
+  burst.addEventListener('animationend', () => burst.remove());
 }
 
 function setupShells(scope) {
