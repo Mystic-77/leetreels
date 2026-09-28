@@ -112,15 +112,15 @@ function renderReel(q) {
   }).join('');
 
   return `
-    <section class="reel" data-id="${escapeHtml(q.id)}">
-      <div class="reel-actions">
-        <button class="act-btn" data-act="liked" aria-label="like" aria-pressed="${q.state.liked}">♥</button>
-        <button class="act-btn" data-act="saved" aria-label="save for later" aria-pressed="${q.state.saved}">🔖</button>
-        <button class="act-btn" data-act="read" aria-label="mark as read" aria-pressed="${q.state.read}">✓</button>
-      </div>
+    <section class="reel" data-id="${escapeHtml(q.id)}" data-read="${q.state.read}">
       <div class="qcard-shell">
         <div class="qcard-tabs">${tabs}</div>
         <div class="qcard-row">${cards}</div>
+        <div class="reel-actions">
+          <button class="act-btn" data-act="liked" aria-label="like" aria-pressed="${q.state.liked}">♥</button>
+          <button class="act-btn" data-act="saved" aria-label="save for later" aria-pressed="${q.state.saved}">🔖</button>
+          <button class="act-btn" data-act="read" aria-label="mark as read" aria-pressed="${q.state.read}">✓</button>
+        </div>
       </div>
     </section>
   `;
@@ -219,6 +219,7 @@ async function setState(id, patch, reel) {
 }
 
 function paintActions(reel, st) {
+  reel.dataset.read = String(!!st.read);
   reel.querySelectorAll('.act-btn').forEach(b => b.setAttribute('aria-pressed', String(!!st[b.dataset.act])));
 }
 
