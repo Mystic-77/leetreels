@@ -32,6 +32,13 @@ for i, num in enumerate(nums):
         return [seen[need], i]
     seen[num] = i`,
     svg: SVGS.twoSum,
+    narrationAudio: [
+      '/audio/two-sum/0.wav',
+      '/audio/two-sum/1.wav',
+      '/audio/two-sum/2.wav',
+      '/audio/two-sum/3.wav',
+      '/audio/two-sum/4.wav',
+    ],
   },
   {
     title: '3Sum',
@@ -405,6 +412,7 @@ try {
       explanation: q.explanation,
       pseudocode: q.pseudocode,
       svg: q.svg,
+      narrationAudio: q.narrationAudio,
     }));
   });
 

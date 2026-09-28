@@ -5,7 +5,8 @@
   "description": "Reel-style scroller for LeetCode questions and their SVG-animated approaches",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node --watch --watch-path=server.js --watch-path=db.js server.js"
   },
   "dependencies": {
     "express": "^4.19.2"
