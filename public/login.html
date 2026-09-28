@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sign in · leetreels</title>
+<link rel="stylesheet" href="/style.css?v=8">
+</head>
+<body class="home-body">
+  <header class="topbar">
+    <a href="/" class="brand-link"><div class="brand">leet<span>reels</span></div></a>
+  </header>
+  <main class="auth-main">
+    <form id="auth-form" class="auth-card">
+      <h1 id="title">Sign in</h1>
+      <input id="displayName" placeholder="display name (optional)" maxlength="50" hidden>
+      <input id="username" placeholder="username" autocomplete="username" required>
+      <input id="password" type="password" placeholder="password" autocomplete="current-password" required>
+      <p id="error" class="auth-error"></p>
+      <button id="submit" type="submit">Sign in</button>
+      <button id="switch" type="button" class="auth-switch">No account? Create one</button>
+    </form>
+  </main>
+  <script src="/auth.js?v=1"></script>
+  <script>
+    let registering = false;
+    const $ = id => document.getElementById(id);
+
+    function render() {
+      $('title').textContent = $('submit').textContent = registering ? 'Create account' : 'Sign in';
+      $('displayName').hidden = !registering;
+      $('password').autocomplete = registering ? 'new-password' : 'current-password';
+      $('switch').textContent = registering ? 'Have an account? Sign in' : 'No account? Create one';
+      $('error').textContent = '';
+    }
+    $('switch').onclick = () => { registering = !registering; render(); };
+
+    $('auth-form').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await api(registering ? '/api/auth/register' : '/api/auth/login', 'POST', {
+          username: $('username').value,
+          password: $('password').value,
+          displayName: $('displayName').value,
+        });
+        const next = new URLSearchParams(location.search).get('next');
+        location.href = next && /^\/(?!\/)/.test(next) ? next : '/profile.html';
+      } catch (err) {
+        $('error').textContent = err.message;
+      }
+    };
+
+    api('/api/me').then(me => { if (me) location.replace('/profile.html'); }).catch(() => {});
+  </script>
+</body>
+</html>

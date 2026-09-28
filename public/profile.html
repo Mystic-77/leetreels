@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>profile · leetreels</title>
+<link rel="stylesheet" href="/style.css?v=8">
+</head>
+<body class="home-body">
+  <header class="topbar">
+    <a href="/" class="brand-link"><div class="brand">leet<span>reels</span></div></a>
+  </header>
+  <main class="auth-main">
+    <form id="profile-form" class="auth-card">
+      <h1>Profile</h1>
+      <p id="meta" class="auth-meta"></p>
+      <input id="displayName" placeholder="display name" maxlength="50" required>
+      <p class="auth-meta">
+        <a href="/feed.html?filter=saved">Saved</a> ·
+        <a href="/feed.html?filter=liked">Liked</a> ·
+        <a href="/feed.html?filter=unread">Unread</a>
+      </p>
+      <p id="msg" class="auth-error"></p>
+      <button type="submit">Save</button>
+      <button id="logout" type="button" class="secondary">Sign out</button>
+    </form>
+  </main>
+  <script src="/auth.js?v=1"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    api('/api/me').then(me => {
+      if (!me) return location.replace('/login.html');
+      $('displayName').value = me.displayName;
+      $('meta').textContent = `@${me.username} · joined ${new Date(me.createdAt).toLocaleDateString()}`;
+    });
+    $('profile-form').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await api('/api/me', 'PATCH', { displayName: $('displayName').value });
+        $('msg').textContent = 'Saved';
+      } catch (err) { $('msg').textContent = err.message; }
+    };
+    $('logout').onclick = async () => { await api('/api/auth/logout', 'POST'); location.href = '/'; };
+  </script>
+</body>
+</html>

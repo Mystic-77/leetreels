@@ -4,13 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>leetreels</title>
-<link rel="stylesheet" href="/style.css?v=6">
+<link rel="stylesheet" href="/style.css?v=8">
 </head>
 <body>
   <header class="topbar">
     <a href="/" class="brand-link"><div class="brand">leet<span>reels</span></div></a>
     <span id="feed-title" class="feed-title"></span>
-    <a href="/admin.html" class="admin-link">+ add</a>
+    <div class="top-actions">
+      <a href="/admin.html" class="admin-link">+ add</a>
+      <a href="/login.html" id="account-link" class="admin-link">sign in</a>
+    </div>
   </header>
 
   <main id="feed" class="feed"></main>
@@ -21,6 +24,7 @@
   </div>
 
   <script src="/shared.js?v=6"></script>
-  <script src="/app.js?v=6"></script>
+  <script src="/auth.js?v=1"></script>
+  <script src="/app.js?v=9"></script>
 </body>
 </html>

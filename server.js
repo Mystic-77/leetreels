@@ -1,15 +1,171 @@
 const express = require('express');
 const path = require('path');
 const crypto = require('crypto');
+const fs = require('fs');
 const db = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 4477;
+const DEV = process.env.NODE_ENV !== 'production';
 
 app.use(express.json({ limit: '2mb' }));
+
+if (DEV) {
+  // Dev-only: SSE channel that tells connected browsers to reload whenever
+  // a file under public/ changes. Injected into HTML responses below.
+  const sseClients = new Set();
+  const LIVERELOAD_SCRIPT = `<script>
+    new EventSource('/__livereload').onmessage = () => location.reload();
+  </script>`;
+
+  app.get('/__livereload', (req, res) => {
+    res.set({
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive',
+    });
+    res.flushHeaders();
+    sseClients.add(res);
+    req.on('close', () => sseClients.delete(res));
+  });
+
+  const publicDir = path.join(__dirname, 'public');
+  let debounce = null;
+  fs.watch(publicDir, { recursive: true }, () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+      sseClients.forEach(res => res.write('data: reload\n\n'));
+    }, 100);
+  });
+
+  app.use((req, res, next) => {
+    if (!req.path.endsWith('.html') && req.path !== '/') return next();
+    const file = path.join(publicDir, req.path === '/' ? 'index.html' : req.path);
+    fs.readFile(file, 'utf8', (err, html) => {
+      if (err) return next();
+      res.type('html').send(html.replace('</body>', `${LIVERELOAD_SCRIPT}</body>`));
+    });
+  });
+
+  console.log('Dev mode: live-reload enabled on file changes under public/');
+}
+
 app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache'),
 }));
+
+// ---- Auth: username + password, cookie sessions ----
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const COOKIE_NAME = 'lr_session';
+
+const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const key = crypto.scryptSync(password, salt, 64);
+  return `${salt.toString('hex')}:${key.toString('hex')}`;
+}
+
+function verifyPassword(password, stored) {
+  if (!stored) return false;
+  const [saltHex, keyHex] = stored.split(':');
+  const expected = Buffer.from(keyHex, 'hex');
+  const actual = crypto.scryptSync(password, Buffer.from(saltHex, 'hex'), expected.length);
+  return crypto.timingSafeEqual(actual, expected);
+}
+
+function readCookie(req, name) {
+  for (const part of (req.headers.cookie || '').split(';')) {
+    const [k, ...v] = part.trim().split('=');
+    if (k === name) return decodeURIComponent(v.join('='));
+  }
+  return null;
+}
+
+function startSession(res, userId) {
+  const token = crypto.randomBytes(32).toString('hex');
+  db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
+    .run(sha256(token), userId, Date.now() + SESSION_TTL_MS);
+  res.cookie(COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: !DEV,
+    maxAge: SESSION_TTL_MS,
+  });
+}
+
+function publicUser(u) {
+  return { id: u.id, username: u.username, displayName: u.display_name, createdAt: u.created_at };
+}
+
+// Attaches req.user (or null) for every request.
+app.use((req, res, next) => {
+  req.user = null;
+  const token = readCookie(req, COOKIE_NAME);
+  if (token) {
+    req.user = db.prepare(
+      `SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id
+       WHERE s.token_hash = ? AND s.expires_at > ?`
+    ).get(sha256(token), Date.now()) || null;
+  }
+  next();
+});
+
+app.post('/api/auth/register', (req, res) => {
+  const { username, password, displayName } = req.body || {};
+  if (typeof username !== 'string' || !/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+    return res.status(400).json({ error: 'username must be 3-20 letters, numbers or underscores' });
+  }
+  if (typeof password !== 'string' || password.length < 8 || password.length > 200) {
+    return res.status(400).json({ error: 'password must be at least 8 characters' });
+  }
+  const name = (typeof displayName === 'string' && displayName.trim()) || username;
+  const id = crypto.randomUUID();
+  try {
+    db.prepare(
+      'INSERT INTO users (id, username, display_name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)'
+    ).run(id, username, name.slice(0, 50), hashPassword(password), Date.now());
+  } catch (e) {
+    if (/UNIQUE/.test(e.message)) return res.status(409).json({ error: 'username is taken' });
+    throw e;
+  }
+  startSession(res, id);
+  res.status(201).json(publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(id)));
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const { username, password } = req.body || {};
+  const user = typeof username === 'string'
+    ? db.prepare('SELECT * FROM users WHERE username = ?').get(username)
+    : null;
+  if (typeof password !== 'string' || !user || !verifyPassword(password, user.password_hash)) {
+    return res.status(401).json({ error: 'wrong username or password' });
+  }
+  startSession(res, user.id);
+  res.json(publicUser(user));
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  const token = readCookie(req, COOKIE_NAME);
+  if (token) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha256(token));
+  res.clearCookie(COOKIE_NAME);
+  res.status(204).end();
+});
+
+app.get('/api/me', (req, res) => {
+  res.json(req.user ? publicUser(req.user) : null);
+});
+
+app.patch('/api/me', (req, res) => {
+  if (!req.user) return res.status(401).json({ error: 'sign in first' });
+  const name = typeof req.body?.displayName === 'string' ? req.body.displayName.trim() : '';
+  if (!name) return res.status(400).json({ error: 'display name is required' });
+  db.prepare('UPDATE users SET display_name = ? WHERE id = ?').run(name.slice(0, 50), req.user.id);
+  res.json(publicUser({ ...req.user, display_name: name.slice(0, 50) }));
+});
+
+// Clean out expired sessions on startup.
+db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(Date.now());
 
 // Extend this list to add a new content category. No other code needs to
 // change -- the frontend renders whatever cards a category's items have,
@@ -48,10 +204,56 @@ function loadItems() {
   return items.map(q => rowToItem(q, cardStmt.all(q.id)));
 }
 
+const STATE_FILTERS = ['saved', 'liked', 'read', 'unread'];
+
+function loadStates(userId) {
+  const map = new Map();
+  if (!userId) return map;
+  for (const r of db.prepare('SELECT * FROM user_item_state WHERE user_id = ?').all(userId)) {
+    map.set(r.item_id, { liked: !!r.liked, saved: !!r.saved, read: !!r.read });
+  }
+  return map;
+}
+
 app.get('/api/questions', (req, res) => {
-  const { category } = req.query;
-  const items = loadItems();
-  res.json(category ? items.filter(i => i.category === category) : items);
+  const { category, limit, offset, filter } = req.query;
+  const states = loadStates(req.user?.id);
+  const stateOf = (id) => states.get(id) || { liked: false, saved: false, read: false };
+
+  let filtered = loadItems();
+  if (category) filtered = filtered.filter(i => i.category === category);
+  if (STATE_FILTERS.includes(filter)) {
+    if (!req.user) return res.status(401).json({ error: 'sign in first' });
+    filtered = filtered.filter(i => {
+      const st = stateOf(i.id);
+      return filter === 'unread' ? !st.read : st[filter];
+    });
+  }
+  if (limit) {
+    const off = Math.max(parseInt(offset) || 0, 0);
+    const lim = Math.min(Math.max(parseInt(limit) || 10, 1), 50);
+    filtered = filtered.slice(off, off + lim);
+  }
+  res.json(filtered.map(i => ({ ...i, state: stateOf(i.id) })));
+});
+
+// Set any of { liked, saved, read } (booleans) for the signed-in user.
+app.put('/api/questions/:id/state', (req, res) => {
+  if (!req.user) return res.status(401).json({ error: 'sign in first' });
+  if (!db.prepare('SELECT 1 FROM items WHERE id = ?').get(req.params.id)) {
+    return res.status(404).json({ error: 'not found' });
+  }
+  const cur = loadStates(req.user.id).get(req.params.id) || { liked: false, saved: false, read: false };
+  for (const k of ['liked', 'saved', 'read']) {
+    if (typeof req.body?.[k] === 'boolean') cur[k] = req.body[k];
+  }
+  db.prepare(
+    `INSERT INTO user_item_state (user_id, item_id, liked, saved, read, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(user_id, item_id) DO UPDATE SET
+       liked = excluded.liked, saved = excluded.saved, read = excluded.read, updated_at = excluded.updated_at`
+  ).run(req.user.id, req.params.id, +cur.liked, +cur.saved, +cur.read, Date.now());
+  res.json(cur);
 });
 
 app.post('/api/questions', (req, res) => {

@@ -1,4 +1,7 @@
 const SCENE_INTERVAL_MS = 1400;
+const NARRATION_ENABLED = false; // caveman-speak audio -- off for now, revisit later
+const PAGE_SIZE = 10;
+const PREFETCH_FROM_END = 3; // load the next page when reel #7 of 10 comes into view
 
 function headerHtml(q) {
   const badge = q.difficulty
@@ -73,12 +76,13 @@ const CARD_RENDERERS = {
       </div>
       <div class="qcard-body">
         ${card.svg ? `
-          <div class="sol-stage">
+          <div class="sol-stage" ${NARRATION_ENABLED && card.narrationAudio ? `data-narration='${JSON.stringify(card.narrationAudio)}'` : ''}>
             ${card.svg}
             <div class="sol-controls">
               <button class="ctrl-btn prev-btn" aria-label="previous step">⏮</button>
               <button class="ctrl-btn play-pause" aria-label="play or pause">⏸</button>
               <button class="ctrl-btn next-btn" aria-label="next step">⏭</button>
+              ${NARRATION_ENABLED && card.narrationAudio ? `<button class="ctrl-btn narration-toggle" aria-label="toggle caveman narration" aria-pressed="true">🔊</button>` : ''}
             </div>
           </div>
         ` : ''}
@@ -108,7 +112,12 @@ function renderReel(q) {
   }).join('');
 
   return `
-    <section class="reel">
+    <section class="reel" data-id="${escapeHtml(q.id)}">
+      <div class="reel-actions">
+        <button class="act-btn" data-act="liked" aria-label="like" aria-pressed="${q.state.liked}">♥</button>
+        <button class="act-btn" data-act="saved" aria-label="save for later" aria-pressed="${q.state.saved}">🔖</button>
+        <button class="act-btn" data-act="read" aria-label="mark as read" aria-pressed="${q.state.read}">✓</button>
+      </div>
       <div class="qcard-shell">
         <div class="qcard-tabs">${tabs}</div>
         <div class="qcard-row">${cards}</div>
@@ -117,31 +126,145 @@ function renderReel(q) {
   `;
 }
 
+let feedCategory = null;
+let feedFilter = null;
+const itemState = new Map(); // id -> { liked, saved, read }
+let me = null;
+let feedOffset = 0;
+let feedLoading = false;
+let feedDone = false;
+
 async function loadFeed() {
   const feed = document.getElementById('feed');
   const empty = document.getElementById('empty');
-  const category = new URLSearchParams(location.search).get('category');
+  feedCategory = new URLSearchParams(location.search).get('category');
+  feedFilter = new URLSearchParams(location.search).get('filter');
+  feedOffset = 0;
+  feedDone = false;
+  try { me = await api('/api/me'); } catch (e) { me = null; }
 
   const titleEl = document.getElementById('feed-title');
-  if (titleEl) titleEl.textContent = category ? (CATEGORY_LABELS[category] || category) : 'All';
+  if (titleEl) titleEl.textContent = (feedFilter ? feedFilter + ' · ' : '') + (feedCategory ? (CATEGORY_LABELS[feedCategory] || feedCategory) : 'All');
 
-  const url = category ? `/api/questions?category=${encodeURIComponent(category)}` : '/api/questions';
-  const res = await fetch(url);
-  const questions = await res.json();
+  feed.innerHTML = '';
+  empty.hidden = true;
 
-  if (!questions.length) {
+  const gotAny = await loadNextPage();
+  if (!gotAny) {
     empty.hidden = false;
     return;
   }
-  empty.hidden = true;
-
-  feed.innerHTML = questions.map(renderReel).join('');
-  setupShells();
-  setupSceneControls();
 }
 
-function setupShells() {
-  document.querySelectorAll('.qcard-shell').forEach(shell => {
+async function loadNextPage() {
+  if (feedLoading || feedDone) return false;
+  feedLoading = true;
+
+  const feed = document.getElementById('feed');
+  const params = new URLSearchParams({ limit: PAGE_SIZE, offset: feedOffset });
+  if (feedCategory) params.set('category', feedCategory);
+  if (feedFilter) params.set('filter', feedFilter);
+
+  const res = await fetch(`/api/questions?${params}`);
+  if (!res.ok) { feedLoading = false; feedDone = true; return false; }
+  const questions = await res.json();
+  questions.forEach(q => itemState.set(q.id, q.state));
+
+  feedOffset += questions.length;
+  if (questions.length < PAGE_SIZE) feedDone = true;
+
+  if (questions.length) {
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = questions.map(renderReel).join('');
+    const newShells = [...wrapper.children];
+    newShells.forEach(el => feed.appendChild(el));
+    setupShells(newShells);
+    setupSceneControls(newShells);
+    setupActions(newShells);
+    watchForPrefetch(newShells);
+  }
+
+  feedLoading = false;
+  return questions.length > 0;
+}
+
+// When the reel PREFETCH_FROM_END from the end of this page scrolls into
+// view, fetch the next page so it's ready before the user runs out.
+function watchForPrefetch(reels) {
+  if (feedDone) return;
+  const trigger = reels[Math.max(reels.length - PREFETCH_FROM_END, 0)];
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    observer.disconnect();
+    loadNextPage();
+  }, { root: document.getElementById('feed'), threshold: 0.5 });
+  observer.observe(trigger);
+}
+
+async function setState(id, patch, reel) {
+  if (!me) {
+    location.href = `/login.html?next=${encodeURIComponent(location.pathname + location.search)}`;
+    return;
+  }
+  const prev = itemState.get(id);
+  const next = { ...prev, ...patch };
+  itemState.set(id, next);
+  paintActions(reel, next);
+  try {
+    itemState.set(id, await api(`/api/questions/${id}/state`, 'PUT', patch));
+  } catch (e) {
+    itemState.set(id, prev);
+    paintActions(reel, prev);
+  }
+}
+
+function paintActions(reel, st) {
+  reel.querySelectorAll('.act-btn').forEach(b => b.setAttribute('aria-pressed', String(!!st[b.dataset.act])));
+}
+
+function setupActions(reels) {
+  reels.forEach(reel => {
+    const id = reel.dataset.id;
+    reel.querySelectorAll('.act-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.act;
+        setState(id, { [key]: !itemState.get(id)[key] }, reel);
+      });
+    });
+
+    // Double-tap anywhere on the card to like (never un-likes, like Instagram).
+    const shell = reel.querySelector('.qcard-shell');
+    let lastTap = 0, lastX = 0, lastY = 0;
+    shell.addEventListener('pointerup', (e) => {
+      if (e.target.closest('button, a, .sol-controls')) return;
+      const now = Date.now();
+      if (now - lastTap < 300 && Math.hypot(e.clientX - lastX, e.clientY - lastY) < 40) {
+        lastTap = 0;
+        burstHeart(shell, e);
+        if (!itemState.get(id).liked) setState(id, { liked: true }, reel);
+      } else {
+        lastTap = now; lastX = e.clientX; lastY = e.clientY;
+      }
+    });
+  });
+}
+
+function burstHeart(shell, e) {
+  const rect = shell.getBoundingClientRect();
+  const heart = document.createElement('div');
+  heart.className = 'heart-burst';
+  heart.textContent = '♥';
+  heart.style.left = `${e.clientX - rect.left}px`;
+  heart.style.top = `${e.clientY - rect.top}px`;
+  shell.appendChild(heart);
+  heart.addEventListener('animationend', () => heart.remove());
+}
+
+function setupShells(scope) {
+  const shells = scope
+    ? scope.flatMap(el => [...el.querySelectorAll('.qcard-shell')])
+    : [...document.querySelectorAll('.qcard-shell')];
+  shells.forEach(shell => {
     const tabs = [...shell.querySelectorAll('.qcard-tabs button')];
     const row = shell.querySelector('.qcard-row');
     const cards = [...shell.querySelectorAll('.qcard')];
@@ -169,18 +292,27 @@ function setupShells() {
   });
 }
 
-function setupSceneControls() {
-  document.querySelectorAll('.qcard[data-kind="solution"]').forEach(card => {
+function setupSceneControls(scope) {
+  const cards = scope
+    ? scope.flatMap(el => [...el.querySelectorAll('.qcard[data-kind="solution"]')])
+    : [...document.querySelectorAll('.qcard[data-kind="solution"]')];
+  cards.forEach(card => {
+    const stage = card.querySelector('.sol-stage');
     const svg = card.querySelector('.sol-stage svg');
     const playPause = card.querySelector('.play-pause');
     const prev = card.querySelector('.prev-btn');
     const next = card.querySelector('.next-btn');
+    const narrationToggle = card.querySelector('.narration-toggle');
     if (!svg || !playPause) return;
 
     const sceneEls = [...svg.querySelectorAll('[data-scene]')];
     const numScenes = sceneEls.length
       ? new Set(sceneEls.map(el => el.dataset.scene)).size
       : 0;
+
+    const narrationUrls = stage.dataset.narration ? JSON.parse(stage.dataset.narration) : null;
+    let narrationOn = !!narrationUrls;
+    let narrationAudio = narrationUrls ? new Audio() : null;
 
     let current = 0;
     let timer = null;
@@ -190,6 +322,21 @@ function setupSceneControls() {
       current = ((idx % numScenes) + numScenes) % numScenes;
       sceneEls.forEach(el => {
         el.style.display = (el.dataset.scene === String(current)) ? '' : 'none';
+      });
+      if (narrationOn && narrationUrls && narrationUrls[current]) {
+        narrationAudio.pause();
+        narrationAudio.src = narrationUrls[current];
+        narrationAudio.currentTime = 0;
+        narrationAudio.play().catch(() => {});
+      }
+    }
+
+    if (narrationToggle) {
+      narrationToggle.addEventListener('click', () => {
+        narrationOn = !narrationOn;
+        narrationToggle.textContent = narrationOn ? '🔊' : '🔇';
+        narrationToggle.setAttribute('aria-pressed', String(narrationOn));
+        if (!narrationOn) narrationAudio.pause();
       });
     }
 
