@@ -11,7 +11,7 @@ const CATEGORY_HREF = { concept: '/concepts.html' };
 
 async function loadHome() {
   const grid = document.getElementById('category-grid');
-  const res = await fetch('/api/questions');
+  const res = await fetch('/api/questions?summary=1');
   const items = await res.json();
 
   const counts = {};

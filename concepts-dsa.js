@@ -18,7 +18,7 @@ const EXISTING_PATH_META = {
   'Quick Sort': { section: 'Sorting', order: 6, icon: '🔀' },
 };
 
-const CONCEPTS = [
+const BASE = [
   // ------------------------------------------------------------ Foundations
   {
     title: 'Arrays',
@@ -490,5 +490,40 @@ for i, x in enumerate(nums):
     ],
   },
 ];
+
+// ---- final assembly: path order + icons -----------------------------------
+// One circle per topic on /concepts.html, in this order. Within a topic,
+// concepts keep the order they are listed in (earlier-seeded ones first).
+const TOPICS = [
+  ['Arrays', '🧱'], ['Array Patterns', '🧭'], ['Searching', '🔍'], ['Sorting', '🔀'],
+  ['Linked Lists', '🔗'], ['Stacks', '🥞'], ['Queues', '🚶'], ['Monotonic Stack', '📈'],
+  ['Sets & Maps', '🗺️'], ['Strings', '🔤'], ['Recursion', '🔁'], ['Divide & Conquer', '🪓'],
+  ['Trees', '🌳'], ['Heaps', '🏔️'], ['Balanced & Advanced Trees', '🌲'], ['DFS & BFS', '🔦'],
+  ['Graphs', '🕸️'], ['Shortest Paths', '🛣️'], ['MST & Union-Find', '🌉'],
+  ['DP Basics', '🧮'], ['DP Patterns', '🧩'], ['Geometry', '📐'],
+];
+const topicIdx = name => {
+  const i = TOPICS.findIndex(t => t[0] === name);
+  if (i < 0) throw new Error('unknown topic: ' + name);
+  return i;
+};
+
+const { MORE } = require('./concepts-more');
+const EXISTING_TITLES = Object.keys(EXISTING_PATH_META); // seeded earlier by seed.js
+
+const entries = [
+  ...EXISTING_TITLES.map(title => ({ title, section: EXISTING_PATH_META[title].section, existing: true })),
+  ...[...BASE, ...MORE].map(c => ({ title: c.title, section: c.section, concept: c })),
+].map((e, i) => ({ ...e, i }));
+entries.sort((a, b) => topicIdx(a.section) - topicIdx(b.section) || a.i - b.i);
+
+const CONCEPTS = [];
+const META = {};
+entries.forEach((e, k) => {
+  const order = k + 1, icon = TOPICS[topicIdx(e.section)][1];
+  if (e.existing) META[e.title] = { section: e.section, order, icon };
+  else { e.concept.order = order; e.concept.icon = icon; CONCEPTS.push(e.concept); }
+});
+Object.assign(EXISTING_PATH_META, META);
 
 module.exports = { CONCEPTS, EXISTING_PATH_META };

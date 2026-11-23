@@ -10,9 +10,7 @@ const ROW = 136;
 
 // Not built yet: shown as locked circles at the end of the path.
 const COMING_SOON = [
-  { name: 'Dynamic Programming', icon: '🧩' },
   { name: 'Greedy', icon: '🪙' },
-  { name: 'Graphs', icon: '🕸️' },
 ];
 
 let topics = [];
@@ -121,7 +119,7 @@ function closeSheet() {
 }
 
 async function loadPath() {
-  const res = await fetch('/api/questions?category=concept');
+  const res = await fetch('/api/questions?category=concept&summary=1');
   const items = res.ok ? await res.json() : [];
   document.getElementById('path-empty').hidden = items.length > 0;
   topics = buildTopics(items);

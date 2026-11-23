@@ -37,7 +37,7 @@ function R(x, y, w, h, o = {}) {
 }
 
 // Caption pinned to the bottom. \n forces a line break; long lines wrap.
-const CAP_COLS = 52;
+const CAP_COLS = 54;
 function wrap(line) {
   const out = [];
   let cur = '';
@@ -50,9 +50,11 @@ function wrap(line) {
 function cap(s) {
   const lines = String(s).split('\n').flatMap(wrap);
   if (lines.length > 3) throw new Error('caption too long: ' + s);
-  const y0 = H - 10 - (lines.length - 1) * 14;
+  // three lines get a smaller font so they stay clear of the drawing above
+  const three = lines.length === 3, gapY = three ? 12 : 14;
+  const y0 = H - (three ? 8 : 10) - (lines.length - 1) * gapY;
   CAP_LINES.push(lines.length);
-  return lines.map((l, i) => T(W / 2, y0 + i * 14, l, { cls: 'cap' })).join('');
+  return lines.map((l, i) => T(W / 2, y0 + i * gapY, l, { cls: 'cap', size: three ? 10 : null })).join('');
 }
 const CAP_LINES = [];
 
@@ -805,6 +807,8 @@ const monoPrevSmaller = () => monoStack(MONO_NUMS, {
 });
 
 module.exports = {
+  // drawing primitives, shared with the other scene files
+  P: { W, H, C, svg, T, R, cap, line, arrow, curve, head, tag, row, rowX, stackView, esc, f },
   arrayAccess, arrayInsert, arrayDelete, arrayAppend,
   llTraverse, llInsert, llDelete, llReverse,
   stackBasics, stackBrackets, queueBasics, queueCircular,

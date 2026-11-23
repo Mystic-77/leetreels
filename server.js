@@ -216,7 +216,7 @@ function loadStates(userId) {
 }
 
 app.get('/api/questions', (req, res) => {
-  const { category, limit, offset, filter, id } = req.query;
+  const { category, limit, offset, filter, id, summary } = req.query;
   const states = loadStates(req.user?.id);
   const stateOf = (id) => states.get(id) || { liked: false, saved: false, read: false };
 
@@ -239,7 +239,15 @@ app.get('/api/questions', (req, res) => {
     const lim = Math.min(Math.max(parseInt(limit) || 10, 1), 50);
     filtered = filtered.slice(off, off + lim);
   }
-  res.json(filtered.map(i => ({ ...i, state: stateOf(i.id) })));
+  // summary=1: metadata only (no SVGs / long text) for list pages like the
+  // home screen and concept path, which would otherwise download every card.
+  const slim = i => ({
+    ...i,
+    cards: i.cards.map(c => (c.kind === 'overview'
+      ? { id: c.id, kind: c.kind, position: c.position, section: c.section, order: c.order, icon: c.icon, description: c.description }
+      : { id: c.id, kind: c.kind, position: c.position, title: c.title })),
+  });
+  res.json(filtered.map(i => ({ ...(summary ? slim(i) : i), state: stateOf(i.id) })));
 });
 
 // Set any of { liked, saved, read } (booleans) for the signed-in user.
