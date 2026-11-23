@@ -6,6 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "seed:concepts": "node seed-concepts.js",
     "dev": "node --watch --watch-path=server.js --watch-path=db.js server.js"
   },
   "dependencies": {

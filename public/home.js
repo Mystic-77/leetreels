@@ -6,6 +6,9 @@ const CATEGORY_ICONS = {
   paper: '📄',
 };
 
+// Categories with a bespoke landing page instead of the plain feed.
+const CATEGORY_HREF = { concept: '/concepts.html' };
+
 async function loadHome() {
   const grid = document.getElementById('category-grid');
   const res = await fetch('/api/questions');
@@ -22,7 +25,7 @@ async function loadHome() {
   }
 
   grid.innerHTML = categories.map(cat => `
-    <a class="category-tile" href="/feed.html?category=${encodeURIComponent(cat)}">
+    <a class="category-tile" href="${CATEGORY_HREF[cat] || `/feed.html?category=${encodeURIComponent(cat)}`}">
       <span class="category-icon">${CATEGORY_ICONS[cat] || '•'}</span>
       <span class="category-name">${escapeHtml(CATEGORY_LABELS[cat] || cat)}</span>
       <span class="category-count">${counts[cat]} item${counts[cat] === 1 ? '' : 's'}</span>

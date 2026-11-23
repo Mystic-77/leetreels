@@ -127,6 +127,7 @@ function renderReel(q) {
 
 let feedCategory = null;
 let feedFilter = null;
+let feedItem = null;
 const itemState = new Map(); // id -> { saved, read }
 let me = null;
 let feedOffset = 0;
@@ -138,12 +139,18 @@ async function loadFeed() {
   const empty = document.getElementById('empty');
   feedCategory = new URLSearchParams(location.search).get('category');
   feedFilter = new URLSearchParams(location.search).get('filter');
+  feedItem = new URLSearchParams(location.search).get('item');
   feedOffset = 0;
   feedDone = false;
   try { me = await api('/api/me'); } catch (e) { me = null; }
 
   const titleEl = document.getElementById('feed-title');
-  if (titleEl) titleEl.textContent = (feedFilter ? feedFilter + ' · ' : '') + (feedCategory ? (CATEGORY_LABELS[feedCategory] || feedCategory) : 'All');
+  if (titleEl) {
+    titleEl.textContent = (feedFilter ? feedFilter + ' · ' : '') + (feedCategory ? (CATEGORY_LABELS[feedCategory] || feedCategory) : 'All');
+    if (feedItem && feedCategory === 'concept') {
+      titleEl.innerHTML = '<a class="back-link" href="/concepts.html">← path</a>';
+    }
+  }
 
   feed.innerHTML = '';
   empty.hidden = true;
@@ -163,6 +170,7 @@ async function loadNextPage() {
   const params = new URLSearchParams({ limit: PAGE_SIZE, offset: feedOffset });
   if (feedCategory) params.set('category', feedCategory);
   if (feedFilter) params.set('filter', feedFilter);
+  if (feedItem) params.set('id', feedItem);
 
   const res = await fetch(`/api/questions?${params}`);
   if (!res.ok) { feedLoading = false; feedDone = true; return false; }

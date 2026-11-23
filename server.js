@@ -216,12 +216,13 @@ function loadStates(userId) {
 }
 
 app.get('/api/questions', (req, res) => {
-  const { category, limit, offset, filter } = req.query;
+  const { category, limit, offset, filter, id } = req.query;
   const states = loadStates(req.user?.id);
   const stateOf = (id) => states.get(id) || { liked: false, saved: false, read: false };
 
   let filtered = loadItems();
   if (category) filtered = filtered.filter(i => i.category === category);
+  if (id) filtered = filtered.filter(i => i.id === id);
   if (STATE_FILTERS.includes(filter)) {
     if (!req.user) return res.status(401).json({ error: 'sign in first' });
     filtered = filtered.filter(i => {
