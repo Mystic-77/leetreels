@@ -1,7 +1,9 @@
 // DSA concept content. Each concept becomes one item: an overview card plus
 // one solution card per entry in `solutions` (tab label = text before " — ").
 //
-// section/order/icon drive the learning path on /concepts.html and live in the
+// section = the topic circle on /concepts.html (all concepts sharing a section
+// open together as one feed); order/icon place it on the path.
+// section/order/icon drive the learning path and live in the
 // overview card's JSON, so no schema change is needed. `order` is global (the
 // path reads top to bottom); sections appear in the order of their first item.
 const S = require('./concept-svgs');
@@ -9,18 +11,18 @@ const S = require('./concept-svgs');
 // Path placement for concepts that were seeded earlier (see seed.js). The
 // upsert in seed-concepts.js patches these onto the existing overview cards.
 const EXISTING_PATH_META = {
-  'Linear Search': { section: 'Searching & Sorting', order: 7, icon: '🔍' },
-  'Binary Search': { section: 'Searching & Sorting', order: 8, icon: '✂️' },
-  'Bubble Sort': { section: 'Searching & Sorting', order: 9, icon: '🫧' },
-  'Merge Sort': { section: 'Searching & Sorting', order: 10, icon: '🔀' },
-  'Quick Sort': { section: 'Searching & Sorting', order: 11, icon: '⚡' },
+  'Linear Search': { section: 'Searching', order: 7, icon: '🔍' },
+  'Binary Search': { section: 'Searching', order: 8, icon: '🔍' },
+  'Bubble Sort': { section: 'Sorting', order: 9, icon: '🔀' },
+  'Merge Sort': { section: 'Sorting', order: 10, icon: '🔀' },
+  'Quick Sort': { section: 'Sorting', order: 11, icon: '🔀' },
 };
 
 const CONCEPTS = [
   // ------------------------------------------------------------ Foundations
   {
     title: 'Arrays',
-    section: 'Foundations', order: 1, icon: '🧱',
+    section: 'Arrays', order: 1, icon: '🧱',
     topics: ['arrays', 'data-structures'],
     description: 'The simplest data structure: values stored back to back in one block of memory and addressed by index. Because every slot is the same size, the computer can compute where arr[i] lives and jump straight to it.',
     keyPoints: [
@@ -72,7 +74,7 @@ arr[len(arr)]     # IndexError: out of bounds`,
   },
   {
     title: 'Linked Lists',
-    section: 'Foundations', order: 2, icon: '🔗',
+    section: 'Linked Lists', order: 2, icon: '🔗',
     topics: ['linked-list', 'pointers', 'data-structures'],
     description: 'A chain of nodes, where each node stores a value and a pointer to the next node. Nodes can live anywhere in memory, so the list can grow and shrink freely — but there is no index jump, you have to follow the pointers.',
     keyPoints: [
@@ -127,7 +129,7 @@ return prev             # new head`,
   },
   {
     title: 'Stacks',
-    section: 'Foundations', order: 3, icon: '🥞',
+    section: 'Stacks', order: 3, icon: '🥞',
     topics: ['stack', 'lifo', 'data-structures'],
     description: 'A last-in, first-out (LIFO) collection: you only ever add to or remove from the top, like a stack of plates. Anything that needs "undo the most recent thing" — matching brackets, backtracking, the call stack itself — is a stack in disguise.',
     keyPoints: [
@@ -168,7 +170,7 @@ return not stack`,
   },
   {
     title: 'Queues',
-    section: 'Foundations', order: 4, icon: '🚶',
+    section: 'Queues', order: 4, icon: '🚶',
     topics: ['queue', 'fifo', 'data-structures'],
     description: 'A first-in, first-out (FIFO) collection: items join at the back and leave from the front, like a line at a shop. It preserves arrival order, which makes it the engine behind breadth-first search, schedulers and buffers.',
     keyPoints: [
@@ -213,7 +215,7 @@ q.popleft()         # dequeue -> 9`,
   // ---------------------------------------------------------------- Hashing
   {
     title: 'Sets',
-    section: 'Hashing', order: 5, icon: '🎯',
+    section: 'Sets & Maps', order: 5, icon: '🗺️',
     topics: ['set', 'hashing', 'data-structures'],
     description: 'A collection of unique values with very fast membership tests. A hash function turns each value into a slot number, so add, remove and "is it in here?" jump straight to the right place instead of scanning.',
     keyPoints: [
@@ -251,7 +253,7 @@ seen.add(7)         # already there: no change
   },
   {
     title: 'Maps',
-    section: 'Hashing', order: 6, icon: '🗺️',
+    section: 'Sets & Maps', order: 6, icon: '🗺️',
     topics: ['hash-map', 'hashing', 'data-structures'],
     description: 'A hash map (dictionary) stores key → value pairs. The key is hashed to find a slot, so you can fetch, update or delete by key without searching. It is the single most useful tool for turning an O(n²) scan into O(n).',
     keyPoints: [
@@ -298,7 +300,7 @@ for ch in "banana":
   // ------------------------------------------------------------------ Heaps
   {
     title: 'Heaps',
-    section: 'Heaps', order: 12, icon: '🏔️',
+    section: 'Heaps', order: 13, icon: '🏔️',
     topics: ['heap', 'tree', 'data-structures'],
     description: 'A heap is a complete binary tree stored in an array where every parent is ≤ its children (min-heap) or ≥ them (max-heap). The smallest (or largest) element is always at the root, and fixing the tree after an insert or removal takes one walk up or down — O(log n).',
     keyPoints: [
@@ -349,7 +351,7 @@ for ch in "banana":
   },
   {
     title: 'Heapsort',
-    section: 'Heaps', order: 13, icon: '🌋',
+    section: 'Sorting', order: 12, icon: '🔀',
     topics: ['sorting', 'heap'],
     description: 'Sort by building a max-heap in place, then repeatedly swapping the biggest element (the root) to the end and shrinking the heap. The sorted region grows from the right while the heap shrinks on the left — no extra array required.',
     keyPoints: [
@@ -383,7 +385,7 @@ for ch in "banana":
   },
   {
     title: 'Priority Queues',
-    section: 'Heaps', order: 14, icon: '🎫',
+    section: 'Heaps', order: 14, icon: '🏔️',
     topics: ['priority-queue', 'heap', 'data-structures'],
     description: 'A queue where each item has a priority and pop returns the most urgent item rather than the oldest. A binary heap is the standard implementation, giving O(log n) push and pop with O(1) peek.',
     keyPoints: [
@@ -427,7 +429,7 @@ def top_k(stream, k):
   // ------------------------------------------------------- Stack patterns
   {
     title: 'Monotonic Stack',
-    section: 'Stack Patterns', order: 15, icon: '📈',
+    section: 'Monotonic Stack', order: 15, icon: '📈',
     topics: ['stack', 'monotonic-stack', 'arrays'],
     description: 'A stack whose elements are kept in sorted order (always increasing or always decreasing) by popping anything that breaks the order before pushing. It answers "nearest greater / smaller element to the left or right" for every position in a single O(n) pass. Four variants cover every combination.',
     keyPoints: [

@@ -222,7 +222,11 @@ app.get('/api/questions', (req, res) => {
 
   let filtered = loadItems();
   if (category) filtered = filtered.filter(i => i.category === category);
-  if (id) filtered = filtered.filter(i => i.id === id);
+  if (id) {
+    // comma-separated ids; results come back in the order given
+    const ids = String(id).split(',');
+    filtered = ids.map(x => filtered.find(i => i.id === x)).filter(Boolean);
+  }
   if (STATE_FILTERS.includes(filter)) {
     if (!req.user) return res.status(401).json({ error: 'sign in first' });
     filtered = filtered.filter(i => {
