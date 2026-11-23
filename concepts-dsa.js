@@ -499,8 +499,8 @@ const TOPICS = [
   ['Linked Lists', '🔗'], ['Stacks', '🥞'], ['Queues', '🚶'], ['Monotonic Stack', '📈'],
   ['Sets & Maps', '🗺️'], ['Strings', '🔤'], ['Recursion', '🔁'], ['Divide & Conquer', '🪓'],
   ['Trees', '🌳'], ['Heaps', '🏔️'], ['Balanced & Advanced Trees', '🌲'], ['DFS & BFS', '🔦'],
-  ['Graphs', '🕸️'], ['Shortest Paths', '🛣️'], ['MST & Union-Find', '🌉'],
-  ['DP Basics', '🧮'], ['DP Patterns', '🧩'], ['Geometry', '📐'],
+  ['Graphs', '🕸️'], ['Shortest Paths', '🛣️'], ['MST & Union-Find', '🌉'], ['Greedy', '🪙'],
+  ['DP Basics', '🧮'], ['DP Patterns', '🧩'], ['Advanced DP', '🧬'], ['Geometry', '📐'],
 ];
 const topicIdx = name => {
   const i = TOPICS.findIndex(t => t[0] === name);

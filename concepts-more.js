@@ -5,6 +5,7 @@
 const A = require('./scenes-a');
 const B = require('./scenes-b');
 const Cc = require('./scenes-c');
+const D = require('./scenes-d');
 
 const MORE = [
   // ------------------------------------------------------- Array Patterns
@@ -1299,5 +1300,340 @@ return lower[:-1] + upper[:-1]      # hull, counter-clockwise`,
     ],
   },
 ];
+
+
+// ---- additions: greedy topic + more DP patterns ---------------------------
+const byTitle = t => MORE.find(c => c.title === t);
+
+byTitle('1D DP').solutions.push(
+  {
+    title: 'Decode Ways',
+    explanation: 'dp[i] counts the ways to decode the first i digits. A single digit 1–9 extends dp[i−1]; a valid two-digit number 10–26 also extends dp[i−2]. Add whichever transitions are allowed — it is climbing stairs with validity checks.',
+    pseudocode: `dp = [1, 1]                       # dp[0] = empty, dp[1] = first digit ok
+for i in range(2, len(s) + 1):
+    ways = 0
+    if s[i-1] != '0':
+        ways += dp[i-1]               # one digit
+    if 10 <= int(s[i-2:i]) <= 26:
+        ways += dp[i-2]               # two digits
+    dp.append(ways)
+return dp[-1]`,
+    svg: D.dpDecode(),
+  },
+  {
+    title: 'Word Break',
+    explanation: 'dp[i] is true if the first i letters can be split into dictionary words. It is true when some earlier position j has dp[j] true and s[j:i] is a word. dp[0] = true (the empty prefix) seeds the chain.',
+    pseudocode: `words = set(dict)
+dp = [True] + [False] * len(s)
+for i in range(1, len(s) + 1):
+    for j in range(i):
+        if dp[j] and s[j:i] in words:
+            dp[i] = True
+            break
+return dp[-1]`,
+    svg: D.dpWordBreak(),
+  },
+);
+
+byTitle('2D DP').solutions.push({
+  title: 'Min Path Sum',
+  explanation: 'Each cell stores the cheapest cost to reach it: its own cost plus the cheaper of the cell above and the cell to the left. The first row and column are running sums. The bottom-right cell is the answer — and the table lets you trace the path back.',
+  pseudocode: `for r in range(rows):
+    for c in range(cols):
+        if r == 0 and c == 0:   dp[r][c] = cost[r][c]
+        elif r == 0:            dp[r][c] = dp[r][c-1] + cost[r][c]
+        elif c == 0:            dp[r][c] = dp[r-1][c] + cost[r][c]
+        else:                   dp[r][c] = cost[r][c] + min(dp[r-1][c], dp[r][c-1])
+return dp[-1][-1]`,
+  svg: D.dpMinPath(),
+});
+
+byTitle('Knapsack').solutions.push(
+  {
+    title: 'Unbounded — Coin Change II',
+    explanation: 'Count the combinations that make an amount when each coin can be reused. Loop over coins on the OUTSIDE and amounts inside: dp[x] += dp[x − coin]. That order counts each combination once; swapping the loops would count 2+1 and 1+2 as different.',
+    pseudocode: `dp = [1] + [0] * amount
+for coin in coins:                 # coins outside -> combinations
+    for x in range(coin, amount + 1):
+        dp[x] += dp[x - coin]
+return dp[amount]`,
+    svg: D.dpCoinWays(),
+  },
+  {
+    title: 'Subset Sum',
+    explanation: 'A boolean knapsack: dp[s] says whether some subset sums to s. For each number, update sums from high to low (so the number is used at most once): dp[s] |= dp[s − num]. Partition-equal-subset is subset sum with target = total/2.',
+    pseudocode: `dp = [True] + [False] * target
+for x in nums:
+    for s in range(target, x - 1, -1):   # downwards: use x once
+        dp[s] = dp[s] or dp[s - x]
+return dp[target]`,
+    svg: D.dpSubsetSum(),
+  },
+);
+
+MORE.push(
+  // ------------------------------------------------------------- Advanced DP
+  {
+    title: 'Interval DP', section: 'Advanced DP', topics: ['dp', 'interval-dp'],
+    description: 'DP over contiguous ranges [i, j]. The answer for a range is built from answers for smaller ranges inside it, so the table is filled by increasing range length. It fits problems about splitting, merging or matching the two ends of a segment.',
+    keyPoints: [
+      'State dp[i][j] = best answer for the substring / sub-array i..j.',
+      'Transition either looks at both ends (palindromes) or tries every split point k between i and j (matrix chain, burst balloons).',
+      'Fill by length: all length-1 ranges first, then length 2, and so on.',
+      'Usually O(n²) states; with a split loop, O(n³) time.',
+    ],
+    takeaway: 'When a problem is about ranges, define dp[i][j] and grow ranges from small to large.',
+    solutions: [
+      {
+        title: 'Palindromic Subsequence',
+        explanation: 'For s[i..j]: if the two ends match they wrap the best palindrome of the inside (+2); otherwise drop one end and take the better result. Cells are filled in order of increasing length; the top-right cell is the answer.',
+        pseudocode: `dp = [[0] * n for _ in range(n)]
+for i in range(n): dp[i][i] = 1
+for length in range(2, n + 1):
+    for i in range(n - length + 1):
+        j = i + length - 1
+        if s[i] == s[j]:
+            dp[i][j] = dp[i+1][j-1] + 2
+        else:
+            dp[i][j] = max(dp[i+1][j], dp[i][j-1])
+return dp[0][n-1]`,
+        svg: D.dpPalSub(),
+      },
+      {
+        title: 'Matrix Chain Multiplication',
+        explanation: 'To multiply matrices i..j you split at some k, multiply each side, then multiply the two results. Try every k and keep the cheapest: dp[i][j] = min(dp[i][k] + dp[k+1][j] + p[i]·p[k+1]·p[j+1]). The parenthesisation changes the cost enormously.',
+        pseudocode: `for length in range(2, n + 1):
+    for i in range(n - length + 1):
+        j = i + length - 1
+        dp[i][j] = min(
+            dp[i][k] + dp[k+1][j] + p[i] * p[k+1] * p[j+1]
+            for k in range(i, j)
+        )
+return dp[0][n-1]`,
+        svg: D.dpMatrixChain(),
+      },
+    ],
+  },
+  {
+    title: 'State Machine DP', section: 'Advanced DP', topics: ['dp', 'state-machine', 'stocks'],
+    description: 'Model the problem as a small set of states with allowed transitions, and keep one DP value per state per step. The stock-trading family (cooldown, transaction fees, at most k trades) is the classic example: each day you are holding, just sold, or resting.',
+    keyPoints: [
+      'Name the states (e.g. hold, sold, rest) and draw the arrows between them.',
+      'Each state\'s new value is the best over the states that can move into it.',
+      'Often only the previous day matters, so O(1) space.',
+      'Add a dimension (transactions left) for "at most k trades" variants.',
+    ],
+    takeaway: 'Draw the state diagram first; the recurrence is just "best over incoming arrows".',
+    solutions: [
+      {
+        title: 'Stock with Cooldown',
+        explanation: 'hold = max(keep holding, buy after resting); sold = hold + price (sell today); rest = max(keep resting, come from a sale yesterday). The cooldown shows up because buying only comes from rest, never directly from sold. The answer is the best of sold or rest on the last day.',
+        pseudocode: `hold, sold, rest = -prices[0], float('-inf'), 0
+for p in prices[1:]:
+    hold, sold, rest = (
+        max(hold, rest - p),     # keep, or buy (only from rest)
+        hold + p,                # sell today
+        max(rest, sold),         # rest again, or cool down after a sale
+    )
+return max(sold, rest)`,
+        svg: D.dpStocks(),
+      },
+    ],
+  },
+  {
+    title: 'Tree DP', section: 'Advanced DP', topics: ['dp', 'tree'],
+    description: 'DP on a tree: each node computes a small result from its children\'s results (postorder), usually as a pair describing two scenarios, such as "this node is taken" vs "not taken". One pass over the tree solves the whole problem in O(n).',
+    keyPoints: [
+      'Recurse on children first, then combine at the node.',
+      'Return a tuple of states (e.g. rob, skip) instead of a single number.',
+      'The pair makes the dependence on the parent explicit, avoiding recomputation.',
+      'Same idea: tree diameter, maximum independent set, tree coloring, subtree counts.',
+    ],
+    takeaway: 'Solve each subtree for both "parent used" and "parent not used" cases, and combine upward.',
+    solutions: [
+      {
+        title: 'House Robber III',
+        explanation: 'Each node returns (rob, skip): robbing it forces both children to be skipped; skipping it lets each child take its better option. The root\'s best of the pair is the answer, found in one postorder visit per node.',
+        pseudocode: `def dfs(node):
+    if not node:
+        return (0, 0)                      # (rob, skip)
+    lr, ls = dfs(node.left)
+    rr, rs = dfs(node.right)
+    rob  = node.val + ls + rs              # children must be skipped
+    skip = max(lr, ls) + max(rr, rs)       # children free to choose
+    return (rob, skip)
+return max(dfs(root))`,
+        svg: D.dpTreeRob(),
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------ Greedy
+  {
+    title: 'Greedy Basics', section: 'Greedy', topics: ['greedy'],
+    description: 'A greedy algorithm builds a solution by always taking the choice that looks best right now and never reconsidering. It is fast and simple, but only correct when a local best choice is provably part of some global optimum — otherwise you need dynamic programming.',
+    keyPoints: [
+      'Typical shape: sort (or use a heap), then make one pass picking the best available option.',
+      'Correctness is justified with an exchange argument: swapping an optimal solution\'s first choice for the greedy one never makes it worse.',
+      'Greedy works for coin change only on special coin systems (1/5/10/25); with {1, 3, 4} it fails.',
+      'If a counter-example exists, switch to DP: it considers all choices through its table.',
+    ],
+    takeaway: 'Greedy = best local choice, no regrets. Use it only when you can argue (or test) that local optimum equals global optimum.',
+    solutions: [
+      {
+        title: 'When Greedy Fails',
+        explanation: 'Making 6 from {1, 3, 4}: greedy takes 4 first (largest) and ends with 4+1+1 = 3 coins, but 3+3 needs only 2. With coins {1, 5, 10, 25} greedy is optimal. Same algorithm, different guarantee — always check the structure of the problem.',
+        pseudocode: `def greedy_coins(coins, amount):
+    count = 0
+    for c in sorted(coins, reverse=True):
+        count += amount // c
+        amount %= c
+    return count        # optimal for 1/5/10/25, NOT for {1,3,4}`,
+        svg: D.coinGreedy(),
+      },
+    ],
+  },
+  {
+    title: 'Interval Scheduling', section: 'Greedy', topics: ['greedy', 'intervals', 'sorting'],
+    description: 'A family of problems on ranges of time or position: choose the most non-overlapping ones, merge overlapping ones, or count how many rooms are needed. Sorting by the right key (end time or start time) makes a single greedy sweep correct.',
+    keyPoints: [
+      'Maximum non-overlapping intervals: sort by END time, take each interval that starts after the last taken one ends.',
+      'Merge intervals: sort by START, extend the last merged interval while the next one overlaps it.',
+      'Minimum rooms/resources: sort by start and keep a min-heap of end times.',
+      'All are O(n log n), dominated by the sort.',
+    ],
+    takeaway: 'Sort intervals by the right key, then sweep once. End time for "fit the most", start time for "merge / overlap".',
+    solutions: [
+      {
+        title: 'Activity Selection',
+        explanation: 'Finishing earliest leaves the most room for later activities. Sort by end time, take the first, then take every interval whose start is ≥ the end of the last taken one. An exchange argument shows no other choice can fit more.',
+        pseudocode: `intervals.sort(key=lambda x: x[1])      # by end time
+count, last_end = 0, float('-inf')
+for start, end in intervals:
+    if start >= last_end:
+        count += 1
+        last_end = end
+return count`,
+        svg: D.intervalSchedule(),
+      },
+      {
+        title: 'Merge Intervals',
+        explanation: 'Sort by start. Keep a result list: if the next interval starts at or before the end of the last result interval they overlap, so extend that end to the larger of the two; otherwise start a new result interval.',
+        pseudocode: `intervals.sort()
+merged = [intervals[0]]
+for s, e in intervals[1:]:
+    if s <= merged[-1][1]:
+        merged[-1][1] = max(merged[-1][1], e)   # overlap
+    else:
+        merged.append([s, e])                   # gap`,
+        svg: D.mergeIntervals(),
+      },
+      {
+        title: 'Meeting Rooms (min-heap)',
+        explanation: 'Sort meetings by start and keep a min-heap of the end times of rooms in use. If the earliest-ending room is free by the time the next meeting starts, reuse it (pop, push the new end); otherwise open a new room. The heap size is the number of rooms needed.',
+        pseudocode: `import heapq
+meetings.sort()
+rooms = []                                  # min-heap of end times
+for start, end in meetings:
+    if rooms and rooms[0] <= start:
+        heapq.heapreplace(rooms, end)       # reuse a room
+    else:
+        heapq.heappush(rooms, end)          # need a new room
+return len(rooms)`,
+        svg: D.meetingRooms(),
+      },
+    ],
+  },
+  {
+    title: 'Jump Game', section: 'Greedy', topics: ['greedy', 'arrays'],
+    description: 'Given jump lengths on an array, decide whether the end is reachable, or find the fewest jumps to get there. The greedy insight is to track the farthest index you could reach rather than exploring every path.',
+    keyPoints: [
+      'Reachability: keep farthest = max(farthest, i + nums[i]); if i ever exceeds farthest you are stuck.',
+      'Minimum jumps: treat the reachable region as BFS layers — when you pass the end of the current layer, count a jump.',
+      'Both are single passes: O(n) time, O(1) space.',
+      'Greedy works because reaching farther never hurts — any index before the frontier is also reachable.',
+    ],
+    takeaway: 'Track the reachable frontier instead of every path: one pass answers both questions.',
+    solutions: [
+      {
+        title: 'Can Reach the End',
+        explanation: 'Scan left to right maintaining the farthest reachable index. If the current index is beyond it, the end is unreachable. If farthest ever covers the last index, it is reachable.',
+        pseudocode: `far = 0
+for i, jump in enumerate(nums):
+    if i > far:
+        return False          # stuck before reaching i
+    far = max(far, i + jump)
+    if far >= len(nums) - 1:
+        return True
+return True`,
+        svg: D.jumpGame(),
+      },
+      {
+        title: 'Minimum Jumps',
+        explanation: 'Think of each jump as a BFS layer: all indices reachable with k jumps form a window. While scanning the window track the farthest reach; when you hit the window\'s end, you must jump, and the farthest index becomes the next window\'s end.',
+        pseudocode: `jumps = cur_end = far = 0
+for i in range(len(nums) - 1):
+    far = max(far, i + nums[i])
+    if i == cur_end:          # end of this layer
+        jumps += 1
+        cur_end = far
+return jumps`,
+        svg: D.jumpGame2(),
+      },
+    ],
+  },
+  {
+    title: 'Huffman Coding', section: 'Greedy', topics: ['greedy', 'heap', 'tree', 'compression'],
+    description: 'Builds an optimal prefix code for compression: frequent symbols get short bit strings, rare ones get long strings, and no code is a prefix of another. The greedy step repeatedly merges the two least frequent nodes using a min-heap, producing a binary tree whose root-to-leaf paths are the codes.',
+    keyPoints: [
+      'Start with one leaf per symbol (weight = frequency) in a min-heap.',
+      'Repeat: pop the two smallest, merge into a node whose weight is their sum, push it back.',
+      'Read codes off the final tree: left edge = 0, right edge = 1.',
+      'O(n log n); minimizes the total encoded length among all prefix codes.',
+    ],
+    takeaway: 'Always merge the two rarest nodes — greedy on a heap gives an optimal prefix code.',
+    solutions: [
+      {
+        title: 'Build the Tree',
+        explanation: 'Each iteration removes the two lowest-frequency nodes, joins them under a new parent, and reinserts the parent. After n−1 merges one tree remains; symbols near the root (frequent ones) get the shortest codes.',
+        pseudocode: `import heapq
+heap = [(f, i, Leaf(ch)) for i, (ch, f) in enumerate(freq.items())]
+heapq.heapify(heap)
+while len(heap) > 1:
+    f1, _, a = heapq.heappop(heap)
+    f2, _, b = heapq.heappop(heap)
+    heapq.heappush(heap, (f1 + f2, next_id(), Node(a, b)))
+root = heap[0][2]      # walk it: left = '0', right = '1'`,
+        svg: D.huffman(),
+      },
+    ],
+  },
+  {
+    title: 'Fractional Knapsack', section: 'Greedy', topics: ['greedy', 'sorting'],
+    description: 'Like knapsack, but items can be split, so you can take any fraction. The greedy rule — take items in decreasing value-per-weight order, splitting the last one — is optimal here, whereas the 0/1 version needs dynamic programming.',
+    keyPoints: [
+      'Compute value/weight for every item and sort descending.',
+      'Take whole items while they fit; take a fraction of the next one to fill the bag.',
+      'O(n log n) for the sort.',
+      'Splittability is what makes greedy valid — with indivisible items the best ratio can waste capacity.',
+    ],
+    takeaway: 'When items are divisible, best value-per-weight first is optimal; when they are not, use DP.',
+    solutions: [
+      {
+        title: 'Best Ratio First',
+        explanation: 'Sort by value per kg: A (6), B (5), C (4). Take all of A and B (30kg), then fill the remaining 20kg with two thirds of C, for a total of 60 + 100 + 80 = 240.',
+        pseudocode: `items.sort(key=lambda it: it.value / it.weight, reverse=True)
+total, room = 0, capacity
+for it in items:
+    take = min(it.weight, room)
+    total += it.value * take / it.weight
+    room -= take
+    if room == 0: break
+return total`,
+        svg: D.fracKnapsack(),
+      },
+    ],
+  },
+);
 
 module.exports = { MORE };

@@ -8,10 +8,8 @@ const WAVE = [0, 0.6, 1, 0.6, 0, -0.6, -1, -0.6];
 const NODE = 84;
 const ROW = 136;
 
-// Not built yet: shown as locked circles at the end of the path.
-const COMING_SOON = [
-  { name: 'Greedy', icon: '🪙' },
-];
+// Placeholders for topics not built yet, shown as locked circles at the end.
+const COMING_SOON = [];
 
 let topics = [];
 
